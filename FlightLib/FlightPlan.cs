@@ -34,6 +34,10 @@ namespace FlightLib
         // getter del atributo id
         { return id; }
 
+        public void SetId(string id)
+        // setter del atributo id
+        { this.id = id; }
+
         public string GetEmpresa()
         // getter del atributo empresa
         { return empresa; }
@@ -61,7 +65,14 @@ namespace FlightLib
         public bool HaLlegado()
         // indica si el vuelo ya ha llegado a su posición final
         {
-            return currentPosition.Distancia(finalPosition) < 0.0001;
+            if (currentPosition.GetX() == finalPosition.GetX() && currentPosition.GetY() == finalPosition.GetY())
+            {
+                return true;
+            }
+            else
+            {
+                return false;
+            }
         }
 
         public void Reiniciar()
@@ -70,20 +81,14 @@ namespace FlightLib
             currentPosition = new Position(posicionInicial.GetX(), posicionInicial.GetY());
         }
 
-        public FlightPlan Clonar()
-        // crea una copia independiente del vuelo, en su posición inicial
-        {
-            return new FlightPlan(id, empresa, posicionInicial.GetX(), posicionInicial.GetY(), finalPosition.GetX(), finalPosition.GetY(), velocidad);
-        }
-
-        public bool EstaEnConflicto(FlightPlan otro, double distanciaSeguridad)
+        public bool EstaEnConflicto(FlightPlan FlightPlanB, double distanciaSeguridad)
         // indica si este vuelo y otro están, en este momento, más cerca de lo permitido
         {
-            return currentPosition.Distancia(otro.currentPosition) < distanciaSeguridad;
+            return currentPosition.Distancia(FlightPlanB.currentPosition) < distanciaSeguridad;
         }
 
         public void Mover(double tiempo)
-        // Mueve el vuelo a la posición correspondiente a viajar durante el tiempo que se recibe como parámetro
+        // Mueve el vuelo durante el tiempo que se recibe como parámetro
         {
             // Si ya hemos llegado al destino, el vuelo no se mueve más
             if (HaLlegado())
@@ -122,8 +127,8 @@ namespace FlightLib
             Console.WriteLine("Datos del vuelo: ");
             Console.WriteLine("Identificador: {0}", id);
             Console.WriteLine("Compañia: {0}", empresa);
-            Console.WriteLine("Velocidad: {0}", velocidad);
-            Console.WriteLine("Posición actual: ({0},{1})", currentPosition.GetX(), currentPosition.GetY());
+            Console.WriteLine("Velocidad: {0:F2}", velocidad);
+            Console.WriteLine("Posición actual: ({0:F2},{1:F2})", currentPosition.GetX(), currentPosition.GetY());
             Console.WriteLine("******************************");
         }
     }
