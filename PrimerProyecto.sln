@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FlightLib", "FlightLib\Flig
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimulatorConsole", "SimulatorConsole\SimulatorConsole.csproj", "{3A87A27D-F5E9-4F8E-B229-683005A87FF1}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimulatorForms", "SimulatorForms\SimulatorForms.csproj", "{A613AA2B-1F7D-4360-929C-836C274F7C4A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{3A87A27D-F5E9-4F8E-B229-683005A87FF1}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3A87A27D-F5E9-4F8E-B229-683005A87FF1}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3A87A27D-F5E9-4F8E-B229-683005A87FF1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A613AA2B-1F7D-4360-929C-836C274F7C4A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A613AA2B-1F7D-4360-929C-836C274F7C4A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A613AA2B-1F7D-4360-929C-836C274F7C4A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A613AA2B-1F7D-4360-929C-836C274F7C4A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
