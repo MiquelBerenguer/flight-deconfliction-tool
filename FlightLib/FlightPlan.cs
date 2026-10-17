@@ -54,6 +54,10 @@ namespace FlightLib
         // setter del atributo velocidad
         { this.velocidad = velocidad; }
 
+        public Position GetPosicionInicial()
+        // getter del atributo posicionInicial
+        { return posicionInicial; }
+
         public Position GetCurrentPosition()
         // getter del atributo currentPosition
         { return currentPosition; }
@@ -63,7 +67,7 @@ namespace FlightLib
         { return finalPosition; }
 
         public bool HaLlegado()
-        // indica si el vuelo ya ha llegado a su posición final
+        // indica si el vuelo ya ha llegado a su posicion final
         {
             if (currentPosition.GetX() == finalPosition.GetX() && currentPosition.GetY() == finalPosition.GetY())
             {
@@ -76,21 +80,21 @@ namespace FlightLib
         }
 
         public void Reiniciar()
-        // devuelve el vuelo a su posición inicial, como si no se hubiera movido
+        // devuelve el vuelo a su posicion inicial, como si no se hubiera movido
         {
             currentPosition = new Position(posicionInicial.GetX(), posicionInicial.GetY());
         }
 
         public bool EstaEnConflicto(FlightPlan FlightPlanB, double distanciaSeguridad)
-        // indica si este vuelo y otro están, en este momento, más cerca de lo permitido
+        // indica si este vuelo y otro estan, en este momento, mas cerca de lo permitido
         {
             return currentPosition.Distancia(FlightPlanB.currentPosition) < distanciaSeguridad;
         }
 
         public void Mover(double tiempo)
-        // Mueve el vuelo durante el tiempo que se recibe como parámetro
+        // Mueve el vuelo durante el tiempo que se recibe como parametro
         {
-            // Si ya hemos llegado al destino, el vuelo no se mueve más
+            // Si ya hemos llegado al destino, el vuelo no se mueve mas
             if (HaLlegado())
             {
                 return;
@@ -99,12 +103,12 @@ namespace FlightLib
             //Calculamos la distancia recorrida en el tiempo dado
             double distancia = tiempo * this.velocidad / 60;
 
-            //Calculamos las razones trigonométricas
+            //Calculamos las razones trigonometricas
             double hipotenusa = Math.Sqrt((finalPosition.GetX() - currentPosition.GetX()) * (finalPosition.GetX() - currentPosition.GetX()) + (finalPosition.GetY() - currentPosition.GetY()) * (finalPosition.GetY() - currentPosition.GetY()));
 
             if (distancia >= hipotenusa)
             {
-                // Si en este paso llegaríamos más allá del destino, nos quedamos en el destino
+                // Si en este paso llegariamos mas alla del destino, nos quedamos en el destino
                 currentPosition = new Position(finalPosition.GetX(), finalPosition.GetY());
             }
             else
@@ -112,7 +116,7 @@ namespace FlightLib
                 double coseno = (finalPosition.GetX() - currentPosition.GetX()) / hipotenusa;
                 double seno = (finalPosition.GetY() - currentPosition.GetY()) / hipotenusa;
 
-                //Caculamos la nueva posición del vuelo
+                //Caculamos la nueva posicion del vuelo
                 double x = currentPosition.GetX() + distancia * coseno;
                 double y = currentPosition.GetY() + distancia * seno;
 
@@ -128,7 +132,7 @@ namespace FlightLib
             Console.WriteLine("Identificador: {0}", id);
             Console.WriteLine("Compañia: {0}", empresa);
             Console.WriteLine("Velocidad: {0:F2}", velocidad);
-            Console.WriteLine("Posición actual: ({0:F2},{1:F2})", currentPosition.GetX(), currentPosition.GetY());
+            Console.WriteLine("Posicion actual: ({0:F2},{1:F2})", currentPosition.GetX(), currentPosition.GetY());
             Console.WriteLine("******************************");
         }
     }

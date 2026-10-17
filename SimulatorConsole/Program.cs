@@ -21,13 +21,13 @@ namespace SimulatorConsole
             Console.WriteLine("Escribe la velocidad");
             double velocidad = Convert.ToDouble(Console.ReadLine());
 
-            Console.WriteLine("Escribe las coordenadas de la posición inicial, separadas por un blanco");
+            Console.WriteLine("Escribe las coordenadas de la posicion inicial, separadas por un blanco");
             string linea = Console.ReadLine();
             string[] trozos = linea.Split(' ');
             double ix = Convert.ToDouble(trozos[0]);
             double iy = Convert.ToDouble(trozos[1]);
 
-            Console.WriteLine("Escribe las coordenadas de la posición final, separadas por un blanco");
+            Console.WriteLine("Escribe las coordenadas de la posicion final, separadas por un blanco");
             linea = Console.ReadLine();
             trozos = linea.Split(' ');
             double fx = Convert.ToDouble(trozos[0]);
