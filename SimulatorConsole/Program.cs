@@ -9,11 +9,11 @@ namespace SimulatorConsole
 {
     public class Program
     {
-        static void Main(string[] args)
+        static FlightPlan LeerVuelo()
+        // pide por consola los datos de un vuelo y lo crea
         {
             Console.WriteLine("Escribe el identificador");
-            //   string nombre = Console.ReadLine();
-            string identificador = Console.ReadLine(); ;
+            string identificador = Console.ReadLine();
 
             Console.WriteLine("Escribe la compañia");
             string empresa = Console.ReadLine();
@@ -33,13 +33,60 @@ namespace SimulatorConsole
             double fx = Convert.ToDouble(trozos[0]);
             double fy = Convert.ToDouble(trozos[1]);
 
-            FlightPlan plan_a = new FlightPlan(identificador, empresa, ix, iy, fx, fy, velocidad);
+            return new FlightPlan(identificador, empresa, ix, iy, fx, fy, velocidad);
+        }
 
+        static void Main(string[] args)
+        {
+            Console.WriteLine("--- Vuelo A ---");
+            FlightPlan vueloA = LeerVuelo();
 
-            plan_a.EscribeConsola();
-            plan_a.Mover(10);
-            plan_a.EscribeConsola();
+            Console.WriteLine("--- Vuelo B ---");
+            FlightPlan vueloB = LeerVuelo();
 
+            Console.WriteLine("Escribe la distancia de seguridad");
+            double distancia = Convert.ToDouble(Console.ReadLine());
+
+            Console.WriteLine("Escribe el tiempo de ciclo");
+            double ciclo = Convert.ToDouble(Console.ReadLine());
+
+            Simulacion simulacion = new Simulacion(vueloA, vueloB, distancia, ciclo);
+
+            // Antes de empezar miramos si habra conflicto y, si el usuario quiere, lo resolvemos
+            if (simulacion.AnticipaConflicto())
+            {
+                Console.WriteLine("Habra conflicto. ¿Quieres cambiar la velocidad del vuelo B? (s/n)");
+                if (Console.ReadLine() == "s")
+                {
+                    if (simulacion.ResolverConflicto())
+                    {
+                        Console.WriteLine("Nueva velocidad del vuelo B: " + vueloB.GetVelocidad());
+                    }
+                    else
+                    {
+                        Console.WriteLine("No se ha podido resolver el conflicto");
+                    }
+                }
+            }
+            else
+            {
+                Console.WriteLine("No habra conflicto");
+            }
+
+            // Simulamos ciclo a ciclo hasta que los dos vuelos llegan
+            while (!simulacion.HaTerminado())
+            {
+                simulacion.Paso();
+                Console.WriteLine("Tiempo: " + simulacion.GetTiempoTranscurrido());
+                vueloA.EscribeConsola();
+                vueloB.EscribeConsola();
+                if (simulacion.HayConflictoActual())
+                {
+                    Console.WriteLine("¡CONFLICTO!");
+                }
+            }
+
+            Console.WriteLine("Los dos vuelos han llegado");
             Console.ReadLine();
         }
     }
