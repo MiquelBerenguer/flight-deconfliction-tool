@@ -39,6 +39,10 @@
             this.lblTiempo = new System.Windows.Forms.Label();
             this.lblConflicto = new System.Windows.Forms.Label();
             this.timerSimulacion = new System.Windows.Forms.Timer(this.components);
+            this.lblVelocidades = new System.Windows.Forms.Label();
+            this.dgvVelocidades = new System.Windows.Forms.DataGridView();
+            this.btnAplicar = new System.Windows.Forms.Button();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvVelocidades)).BeginInit();
             this.SuspendLayout();
             // 
             // pnlMapa
@@ -50,6 +54,7 @@
             this.pnlMapa.Size = new System.Drawing.Size(500, 500);
             this.pnlMapa.TabIndex = 0;
             this.pnlMapa.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlMapa_Paint);
+            this.pnlMapa.MouseClick += new System.Windows.Forms.MouseEventHandler(this.pnlMapa_MouseClick);
             // 
             // btnPaso
             // 
@@ -136,12 +141,46 @@
             // 
             this.timerSimulacion.Interval = 500;
             this.timerSimulacion.Tick += new System.EventHandler(this.timerSimulacion_Tick);
-            // 
+            //
+            // lblVelocidades
+            //
+            this.lblVelocidades.AutoSize = true;
+            this.lblVelocidades.Location = new System.Drawing.Point(525, 320);
+            this.lblVelocidades.Name = "lblVelocidades";
+            this.lblVelocidades.Size = new System.Drawing.Size(170, 13);
+            this.lblVelocidades.TabIndex = 9;
+            this.lblVelocidades.Text = "Velocidades (puedes cambiarlas):";
+            //
+            // dgvVelocidades
+            //
+            this.dgvVelocidades.AllowUserToAddRows = false;
+            this.dgvVelocidades.AllowUserToDeleteRows = false;
+            this.dgvVelocidades.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvVelocidades.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvVelocidades.Location = new System.Drawing.Point(525, 338);
+            this.dgvVelocidades.Name = "dgvVelocidades";
+            this.dgvVelocidades.RowHeadersVisible = false;
+            this.dgvVelocidades.Size = new System.Drawing.Size(200, 75);
+            this.dgvVelocidades.TabIndex = 10;
+            //
+            // btnAplicar
+            //
+            this.btnAplicar.Location = new System.Drawing.Point(525, 419);
+            this.btnAplicar.Name = "btnAplicar";
+            this.btnAplicar.Size = new System.Drawing.Size(130, 30);
+            this.btnAplicar.TabIndex = 11;
+            this.btnAplicar.Text = "Aplicar velocidades";
+            this.btnAplicar.UseVisualStyleBackColor = true;
+            this.btnAplicar.Click += new System.EventHandler(this.btnAplicar_Click);
+            //
             // FormSimulacion
-            // 
+            //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(640, 524);
+            this.ClientSize = new System.Drawing.Size(740, 524);
+            this.Controls.Add(this.btnAplicar);
+            this.Controls.Add(this.dgvVelocidades);
+            this.Controls.Add(this.lblVelocidades);
             this.Controls.Add(this.lblConflicto);
             this.Controls.Add(this.lblTiempo);
             this.Controls.Add(this.btnDatos);
@@ -156,6 +195,7 @@
             this.Name = "FormSimulacion";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "Simulacion";
+            ((System.ComponentModel.ISupportInitialize)(this.dgvVelocidades)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -173,5 +213,8 @@
         private System.Windows.Forms.Label lblTiempo;
         private System.Windows.Forms.Label lblConflicto;
         private System.Windows.Forms.Timer timerSimulacion;
+        private System.Windows.Forms.Label lblVelocidades;
+        private System.Windows.Forms.DataGridView dgvVelocidades;
+        private System.Windows.Forms.Button btnAplicar;
     }
 }

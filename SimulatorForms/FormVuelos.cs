@@ -51,14 +51,11 @@ namespace SimulatorForms
                 double distancia = Convert.ToDouble(txtDistancia.Text);
                 double ciclo = Convert.ToDouble(txtCiclo.Text);
 
-                if (velocidadA <= 0 || velocidadB <= 0)
-                {
-                    MessageBox.Show("La velocidad de los vuelos tiene que ser mayor que 0.");
-                }
-                else if (distancia <= 0 || ciclo <= 0)
+                // La regla de que datos son validos esta en Simulacion; aqui solo avisamos al usuario
+                if (!Simulacion.DatosCorrectos(velocidadA, velocidadB, distancia, ciclo))
                 {
                     // con un ciclo de 0 los vuelos no avanzarian nunca y la simulacion no acabaria
-                    MessageBox.Show("La distancia de seguridad y el tiempo de ciclo tienen que ser mayores que 0.");
+                    MessageBox.Show("Las velocidades, la distancia de seguridad y el tiempo de ciclo tienen que ser mayores que 0.");
                 }
                 else
                 {

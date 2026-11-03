@@ -58,6 +58,12 @@
     <Compile Include="FormDistancia.Designer.cs">
       <DependentUpon>FormDistancia.cs</DependentUpon>
     </Compile>
+    <Compile Include="FormInfoVuelo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormInfoVuelo.Designer.cs">
+      <DependentUpon>FormInfoVuelo.cs</DependentUpon>
+    </Compile>
     <Compile Include="FormPrincipal.cs">
       <SubType>Form</SubType>
     </Compile>

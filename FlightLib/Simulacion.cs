@@ -36,6 +36,13 @@ namespace FlightLib
 
         // Metodos
 
+        public static bool DatosCorrectos(double velocidadA, double velocidadB, double distanciaSeguridad, double tiempoCiclo)
+        // indica si los datos son validos: velocidades, distancia de seguridad y ciclo mayores que 0.
+        // Es static porque se llama antes de crear la simulacion (todavia no hay objeto)
+        {
+            return velocidadA > 0 && velocidadB > 0 && distanciaSeguridad > 0 && tiempoCiclo > 0;
+        }
+
         public FlightPlan GetVueloA()
         // getter del atributo vueloA
         { return vueloA; }
@@ -85,6 +92,42 @@ namespace FlightLib
             vueloA.Reiniciar();
             vueloB.Reiniciar();
             tiempoTranscurrido = 0;
+        }
+
+        public bool CambiarVelocidades(double velocidadA, double velocidadB)
+        // cambia la velocidad de los dos vuelos y vuelve a empezar la simulacion,
+        // para comprobar desde el principio si con las nuevas velocidades hay conflicto.
+        // Si solo se quiere cambiar un vuelo, al otro se le pasa la velocidad que ya tenia.
+        // Si alguna velocidad no es mayor que 0 no cambia nada y devuelve false
+        {
+            if (!DatosCorrectos(velocidadA, velocidadB, distanciaSeguridad, tiempoCiclo))
+            {
+                return false;
+            }
+
+            vueloA.SetVelocidad(velocidadA);
+            vueloB.SetVelocidad(velocidadB);
+            Reiniciar();
+            return true;
+        }
+
+        public List<FlightPlan> VuelosEnPunto(double x, double y, double radio)
+        // devuelve una lista con los vuelos que hay donde se ha clicado:
+        // vacia, uno solo, o los dos si estan uno encima del otro
+        {
+            Position punto = new Position(x, y);
+            List<FlightPlan> vuelos = new List<FlightPlan>();
+
+            if (vueloA.GetCurrentPosition().Distancia(punto) <= radio)
+            {
+                vuelos.Add(vueloA);
+            }
+            if (vueloB.GetCurrentPosition().Distancia(punto) <= radio)
+            {
+                vuelos.Add(vueloB);
+            }
+
+            return vuelos;
         }
 
         public bool AnticipaConflicto()

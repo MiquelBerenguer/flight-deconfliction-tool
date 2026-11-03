@@ -24,6 +24,17 @@ namespace SimulatorForms
             InitializeComponent();
             this.simulacion = simulacion;
 
+            // Columnas de la tabla de velocidades: el identificador no se puede tocar, la velocidad si
+            dgvVelocidades.ColumnCount = 2;
+            dgvVelocidades.Columns[0].HeaderText = "Vuelo";
+            dgvVelocidades.Columns[0].ReadOnly = true;
+            dgvVelocidades.Columns[1].HeaderText = "Velocidad";
+
+            // Una fila por vuelo: la fila 0 es el vuelo A y la fila 1 el vuelo B (como en FormDatos)
+            dgvVelocidades.Rows.Add(simulacion.GetVueloA().GetId(), "");
+            dgvVelocidades.Rows.Add(simulacion.GetVueloB().GetId(), "");
+            ActualizarTablaVelocidades();
+
             // Por si se abre con la simulacion ya empezada o los vuelos ya en conflicto
             ActualizarPantalla();
         }
@@ -101,7 +112,21 @@ namespace SimulatorForms
             AvanzarCiclo();
         }
 
+        private void ActualizarTablaVelocidades()
+        // pone en la tabla la velocidad que tiene ahora cada vuelo.
+        // No se llama en cada tick del timer, si no borraria lo que el usuario esta escribiendo
+        {
+            dgvVelocidades.Rows[0].Cells[1].Value = simulacion.GetVueloA().GetVelocidad().ToString("F2");
+            dgvVelocidades.Rows[1].Cells[1].Value = simulacion.GetVueloB().GetVelocidad().ToString("F2");
+        }
+
         private void btnIniciar_Click(object sender, EventArgs e)
+        // empieza la simulacion automatica (lo hace IniciarSimulacion, que tambien usa btnAplicar)
+        {
+            IniciarSimulacion();
+        }
+
+        private void IniciarSimulacion()
         // antes de empezar mira si habra conflicto y ofrece resolverlo; despues empieza la simulacion automatica
         {
             if (simulacion.AnticipaConflicto())
@@ -116,6 +141,8 @@ namespace SimulatorForms
 
                     if (simulacion.ResolverConflicto())
                     {
+                        // La velocidad de B ha cambiado, asi que la tabla tambien
+                        ActualizarTablaVelocidades();
                         MessageBox.Show("La velocidad del vuelo " + vueloB.GetId() + " ha pasado de " + velocidadAntes.ToString("F2") +
                             " a " + vueloB.GetVelocidad().ToString("F2") + ".");
                     }
@@ -174,6 +201,135 @@ namespace SimulatorForms
             ActualizarPantalla();
             btnPaso.Enabled = true;
             btnIniciar.Enabled = true;
+        }
+
+        private void btnAplicar_Click(object sender, EventArgs e)
+        // cambia las velocidades por las de la tabla, vuelve a empezar desde el principio
+        // y, cuando el usuario cierra el mensaje, arranca la simulacion otra vez
+        {
+            timerSimulacion.Stop();
+
+            // Si el usuario esta escribiendo en una celda, guardamos lo que ha escrito
+            dgvVelocidades.EndEdit();
+
+            try
+            {
+                double nuevaA = LeerVelocidadTabla(0, simulacion.GetVueloA());
+                double nuevaB = LeerVelocidadTabla(1, simulacion.GetVueloB());
+                AplicarVelocidades(nuevaA, nuevaB);
+            }
+            catch (FormatException)
+            {
+                MessageBox.Show("Revisa las velocidades: tienen que ser numeros.");
+                ActualizarTablaVelocidades();
+            }
+        }
+
+        private double LeerVelocidadTabla(int fila, FlightPlan vuelo)
+        // lee la velocidad de una fila de la tabla. Si el usuario no la ha tocado, devolvemos
+        // la velocidad exacta del vuelo (en la tabla sale redondeada a 2 decimales)
+        {
+            string texto = Convert.ToString(dgvVelocidades.Rows[fila].Cells[1].Value);
+
+            if (texto == vuelo.GetVelocidad().ToString("F2"))
+            {
+                return vuelo.GetVelocidad();
+            }
+            else
+            {
+                return Convert.ToDouble(texto);
+            }
+        }
+
+        private void AplicarVelocidades(double nuevaA, double nuevaB)
+        // cambia las velocidades, vuelve a empezar desde el principio, avisa al usuario
+        // y, cuando cierra el mensaje, arranca la simulacion igual que el boton Iniciar.
+        // Lo usan la tabla (btnAplicar) y el clic en un avion
+        {
+            FlightPlan vueloA = simulacion.GetVueloA();
+            FlightPlan vueloB = simulacion.GetVueloB();
+            double antesA = vueloA.GetVelocidad();
+            double antesB = vueloB.GetVelocidad();
+
+            // La regla de que velocidades son validas esta en Simulacion; aqui solo avisamos
+            if (!simulacion.CambiarVelocidades(nuevaA, nuevaB))
+            {
+                MessageBox.Show("Las velocidades tienen que ser mayores que 0.");
+                ActualizarTablaVelocidades();
+            }
+            else
+            {
+                // CambiarVelocidades ya ha devuelto los vuelos al principio
+                ActualizarTablaVelocidades();
+                ActualizarPantalla();
+                btnPaso.Enabled = true;
+                btnIniciar.Enabled = true;
+
+                MessageBox.Show("Velocidades cambiadas. La simulacion vuelve a empezar desde el principio.\n" +
+                    vueloA.GetId() + ": " + antesA.ToString("F2") + " -> " + nuevaA.ToString("F2") + "\n" +
+                    vueloB.GetId() + ": " + antesB.ToString("F2") + " -> " + nuevaB.ToString("F2"),
+                    "Velocidades cambiadas");
+
+                // Al pulsar Aceptar seguimos igual que con el boton Iniciar
+                IniciarSimulacion();
+            }
+        }
+
+        private void pnlMapa_MouseClick(object sender, MouseEventArgs e)
+        // si se clica en un avion, abre sus datos y deja cambiar su velocidad.
+        // Si los dos aviones estan en el punto clicado, primero uno y despues el otro
+        {
+            // El avion se dibuja con radio 5; dejamos 8 para que sea facil acertar
+            List<FlightPlan> vuelos = simulacion.VuelosEnPunto(e.X, e.Y, 8);
+
+            if (vuelos.Count > 0)
+            {
+                // Paramos mientras se miran los datos, para que no se queden atrasados
+                bool estabaEnMarcha = timerSimulacion.Enabled;
+                timerSimulacion.Stop();
+
+                FlightPlan vueloA = simulacion.GetVueloA();
+                FlightPlan vueloB = simulacion.GetVueloB();
+                double nuevaA = vueloA.GetVelocidad();
+                double nuevaB = vueloB.GetVelocidad();
+
+                // Primero recogemos lo que escriba en cada ventana y al final lo aplicamos una sola vez
+                foreach (FlightPlan vuelo in vuelos)
+                {
+                    FlightPlan otro;
+                    if (vuelo == vueloA)
+                    {
+                        otro = vueloB;
+                    }
+                    else
+                    {
+                        otro = vueloA;
+                    }
+
+                    FormInfoVuelo formInfo = new FormInfoVuelo(vuelo, otro);
+                    if (formInfo.ShowDialog() == DialogResult.OK)
+                    {
+                        if (vuelo == vueloA)
+                        {
+                            nuevaA = formInfo.GetVelocidad();
+                        }
+                        else
+                        {
+                            nuevaB = formInfo.GetVelocidad();
+                        }
+                    }
+                }
+
+                if (nuevaA != vueloA.GetVelocidad() || nuevaB != vueloB.GetVelocidad())
+                {
+                    AplicarVelocidades(nuevaA, nuevaB);
+                }
+                else if (estabaEnMarcha)
+                {
+                    // Solo ha mirado los datos: seguimos donde estabamos
+                    timerSimulacion.Start();
+                }
+            }
         }
     }
 }
