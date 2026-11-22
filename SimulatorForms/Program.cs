@@ -1,7 +1,5 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace SimulatorForms
@@ -16,7 +14,13 @@ namespace SimulatorForms
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new FormPrincipal());
+
+            // Primero hay que entrar con un usuario; si se cierra el login, la aplicacion termina
+            FormLogin formLogin = new FormLogin();
+            if (formLogin.ShowDialog() == DialogResult.OK)
+            {
+                Application.Run(new FormPrincipal(formLogin.GetUsuario()));
+            }
         }
     }
 }

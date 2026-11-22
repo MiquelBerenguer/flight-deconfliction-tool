@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace FlightLib
 {
@@ -15,6 +13,7 @@ namespace FlightLib
         // Constructores
 
         public Position(double x, double y)
+        // crea una posicion con las coordenadas indicadas
         {
             this.x = x;
             this.y = y;

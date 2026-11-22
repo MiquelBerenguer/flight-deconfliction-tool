@@ -1,15 +1,12 @@
-// FlightPlan solo sabe cosas de un vuelo (moverse, reiniciar, etc.).
-// Aqui no hace falta duplicar esas funciones: las llamo dos veces (vuelo A y vuelo B)
-// y junto con la configuracion (tiempo de ciclo y distancia de seguridad) hago la
-// simulacion de los dos a la vez.
+// FlightPlan solo sabe cosas de un vuelo (moverse, reiniciar, etc.) y FlightPlanList
+// de la lista de vuelos. Aqui junto la lista con la configuracion (tiempo de ciclo y
+// distancia de seguridad) y hago la simulacion de todos a la vez.
 // Program y los formularios solo piden datos y muestran la interfaz; llaman a esta
 // clase, pero la logica de simular no va ahi. Asi no la tengo que copiar en cada boton
 // y la consola y los forms pueden usar la misma clase.
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 
 namespace FlightLib
 {
@@ -17,39 +14,29 @@ namespace FlightLib
     {
         // Atributos
 
-        FlightPlan vueloA;
-        FlightPlan vueloB;
-        double distanciaSeguridad;
-        double tiempoCiclo;
+        FlightPlanList vuelos; // los vuelos que se simulan (null hasta que se carga un fichero)
+        double distanciaSeguridad; // 0 hasta que el usuario la introduce
+        double tiempoCiclo; // 0 hasta que el usuario lo introduce
         double tiempoTranscurrido;
+        Stack<List<Position>> pasosAnteriores; // posiciones antes de cada paso, para poder deshacerlo
 
         // Constructores
 
-        public Simulacion(FlightPlan vueloA, FlightPlan vueloB, double distanciaSeguridad, double tiempoCiclo)
+        public Simulacion()
+        // crea una simulacion vacia: sin vuelos y sin parametros
         {
-            this.vueloA = vueloA;
-            this.vueloB = vueloB;
-            this.distanciaSeguridad = distanciaSeguridad;
-            this.tiempoCiclo = tiempoCiclo;
+            this.vuelos = null;
+            this.distanciaSeguridad = 0;
+            this.tiempoCiclo = 0;
             this.tiempoTranscurrido = 0;
+            this.pasosAnteriores = new Stack<List<Position>>();
         }
 
         // Metodos
 
-        public static bool DatosCorrectos(double velocidadA, double velocidadB, double distanciaSeguridad, double tiempoCiclo)
-        // indica si los datos son validos: velocidades, distancia de seguridad y ciclo mayores que 0.
-        // Es static porque se llama antes de crear la simulacion (todavia no hay objeto)
-        {
-            return velocidadA > 0 && velocidadB > 0 && distanciaSeguridad > 0 && tiempoCiclo > 0;
-        }
-
-        public FlightPlan GetVueloA()
-        // getter del atributo vueloA
-        { return vueloA; }
-
-        public FlightPlan GetVueloB()
-        // getter del atributo vueloB
-        { return vueloB; }
+        public FlightPlanList GetVuelos()
+        // getter del atributo vuelos
+        { return vuelos; }
 
         public double GetDistanciaSeguridad()
         // getter del atributo distanciaSeguridad
@@ -63,140 +50,241 @@ namespace FlightLib
         // getter del atributo tiempoTranscurrido
         { return tiempoTranscurrido; }
 
-        public bool HaTerminado()
-        // indica si los dos vuelos han llegado ya a su destino
+        public void SetVuelos(FlightPlanList vuelos)
+        // cambia la lista de vuelos (al cargar un fichero) y empieza la simulacion de cero
         {
-            return vueloA.HaLlegado() && vueloB.HaLlegado();
+            this.vuelos = vuelos;
+            this.tiempoTranscurrido = 0;
+            pasosAnteriores.Clear();
+        }
+
+        public bool SetParametros(double distanciaSeguridad, double tiempoCiclo)
+        // cambia la distancia de seguridad y el tiempo de ciclo.
+        // Devuelve false (y no cambia nada) si alguno no es mayor que 0
+        {
+            if (distanciaSeguridad <= 0 || tiempoCiclo <= 0)
+            {
+                return false;
+            }
+            this.distanciaSeguridad = distanciaSeguridad;
+            this.tiempoCiclo = tiempoCiclo;
+
+            // Los pasos guardados se hicieron con el ciclo anterior
+            pasosAnteriores.Clear();
+            return true;
+        }
+
+        public bool TieneVuelos()
+        // indica si ya se ha cargado una lista de vuelos
+        {
+            return vuelos != null;
+        }
+
+        public bool TieneParametros()
+        // indica si ya se han introducido la distancia de seguridad y el tiempo de ciclo
+        {
+            return distanciaSeguridad > 0 && tiempoCiclo > 0;
+        }
+
+        public bool HaTerminado()
+        // indica si todos los vuelos han llegado ya a su destino
+        {
+            return vuelos.HanLlegado(vuelos.Numero());
         }
 
         public void Paso()
-        // avanza la simulacion un ciclo de tiempo
+        // avanza la simulacion un ciclo de tiempo, guardando antes las posiciones para poder deshacerlo
         {
             if (!HaTerminado())
             {
-                vueloA.Mover(tiempoCiclo);
-                vueloB.Mover(tiempoCiclo);
+                // Mover crea una Position nueva, asi que basta con guardar las referencias actuales
+                pasosAnteriores.Push(vuelos.GetPosiciones());
+                vuelos.Mover(tiempoCiclo, vuelos.Numero());
                 tiempoTranscurrido = tiempoTranscurrido + tiempoCiclo;
             }
         }
 
-        public bool HayConflictoActual()
-        // indica si, en la posicion actual, los dos vuelos estan en conflicto
+        public bool Deshacer()
+        // vuelve a las posiciones de antes del ultimo paso.
+        // Devuelve false si no hay ningun paso que deshacer
         {
-            return vueloA.EstaEnConflicto(vueloB, distanciaSeguridad);
-        }
-
-        public void Reiniciar()
-        // vuelve a poner los dos vuelos en su posicion inicial
-        {
-            vueloA.Reiniciar();
-            vueloB.Reiniciar();
-            tiempoTranscurrido = 0;
-        }
-
-        public bool CambiarVelocidades(double velocidadA, double velocidadB)
-        // cambia la velocidad de los dos vuelos y vuelve a empezar la simulacion,
-        // para comprobar desde el principio si con las nuevas velocidades hay conflicto.
-        // Si solo se quiere cambiar un vuelo, al otro se le pasa la velocidad que ya tenia.
-        // Si alguna velocidad no es mayor que 0 no cambia nada y devuelve false
-        {
-            if (!DatosCorrectos(velocidadA, velocidadB, distanciaSeguridad, tiempoCiclo))
+            if (pasosAnteriores.Count == 0)
             {
                 return false;
             }
+            vuelos.SetPosiciones(pasosAnteriores.Pop());
+            tiempoTranscurrido = tiempoTranscurrido - tiempoCiclo;
+            return true;
+        }
 
-            vueloA.SetVelocidad(velocidadA);
-            vueloB.SetVelocidad(velocidadB);
+        public bool HayConflictoActual()
+        // indica si, en la posicion actual, alguna pareja de vuelos esta en conflicto
+        {
+            return vuelos.HayConflicto(distanciaSeguridad, vuelos.Numero());
+        }
+
+        public bool[] VuelosEnConflicto()
+        // devuelve, para cada vuelo, si ahora mismo esta en conflicto con algun otro
+        {
+            return vuelos.VuelosEnConflicto(distanciaSeguridad);
+        }
+
+        public void Reiniciar()
+        // vuelve a poner todos los vuelos en su posicion inicial
+        {
+            vuelos.Reiniciar();
+            tiempoTranscurrido = 0;
+            pasosAnteriores.Clear();
+        }
+
+        public bool CambiarVelocidades(double[] velocidades)
+        // cambia la velocidad de cada vuelo (una por vuelo, en el orden de la lista) y vuelve a
+        // empezar la simulacion, para comprobar desde el principio si sigue habiendo conflicto.
+        // Si alguna velocidad no es mayor que 0 no cambia nada y devuelve false
+        {
+            int i = 0;
+            while (i < velocidades.Length)
+            {
+                if (velocidades[i] <= 0)
+                {
+                    return false;
+                }
+                i++;
+            }
+
+            i = 0;
+            while (i < velocidades.Length)
+            {
+                vuelos.GetFlightPlan(i).SetVelocidad(velocidades[i]);
+                i++;
+            }
             Reiniciar();
             return true;
         }
 
         public List<FlightPlan> VuelosEnPunto(double x, double y, double radio)
-        // devuelve una lista con los vuelos que hay donde se ha clicado:
-        // vacia, uno solo, o los dos si estan uno encima del otro
+        // devuelve una lista con los vuelos que estan a menos de "radio" del punto clicado
+        // (vacia si no hay ninguno, varios si estan uno encima del otro)
         {
             Position punto = new Position(x, y);
-            List<FlightPlan> vuelos = new List<FlightPlan>();
+            List<FlightPlan> encontrados = new List<FlightPlan>();
 
-            if (vueloA.GetCurrentPosition().Distancia(punto) <= radio)
+            int i = 0;
+            while (i < vuelos.Numero())
             {
-                vuelos.Add(vueloA);
+                if (vuelos.GetFlightPlan(i).GetCurrentPosition().Distancia(punto) <= radio)
+                {
+                    encontrados.Add(vuelos.GetFlightPlan(i));
+                }
+                i++;
             }
-            if (vueloB.GetCurrentPosition().Distancia(punto) <= radio)
-            {
-                vuelos.Add(vueloB);
-            }
-
-            return vuelos;
+            return encontrados;
         }
 
         public bool AnticipaConflicto()
-        // simula el vuelo de dos copias de los vuelos, sin mover los vuelos reales,
-        // para saber si en algun momento futuro estaran en conflicto
+        // simula una copia de los vuelos, sin mover los reales, para saber si
+        // en algun momento futuro habra dos vuelos en conflicto
         {
-            // Creamos dos vuelos nuevos con los mismos datos que los reales,
-            // empezando desde donde estan ahora mismo
-            FlightPlan copiaA = new FlightPlan(vueloA.GetId(), vueloA.GetEmpresa(),
-                vueloA.GetCurrentPosition().GetX(), vueloA.GetCurrentPosition().GetY(),
-                vueloA.GetFinalPosition().GetX(), vueloA.GetFinalPosition().GetY(),
-                vueloA.GetVelocidad());
-            FlightPlan copiaB = new FlightPlan(vueloB.GetId(), vueloB.GetEmpresa(),
-                vueloB.GetCurrentPosition().GetX(), vueloB.GetCurrentPosition().GetY(),
-                vueloB.GetFinalPosition().GetX(), vueloB.GetFinalPosition().GetY(),
-                vueloB.GetVelocidad());
+            FlightPlanList copia = vuelos.Copia();
+            return ConflictoFuturo(copia, vuelos.Numero());
+        }
 
-            // Empezamos mirando si ya estan en conflicto ahora mismo
-            bool conflicto = copiaA.EstaEnConflicto(copiaB, distanciaSeguridad);
-
-            while (!conflicto && !(copiaA.HaLlegado() && copiaB.HaLlegado()))
+        private bool ConflictoFuturo(FlightPlanList copia, int numero)
+        // mueve los primeros "numero" vuelos de la copia hasta que dos entran en conflicto
+        // o todos llegan. Devuelve true si ha habido conflicto
+        {
+            bool conflicto = copia.HayConflicto(distanciaSeguridad, numero);
+            while (!conflicto && !copia.HanLlegado(numero))
             {
-                copiaA.Mover(tiempoCiclo);
-                copiaB.Mover(tiempoCiclo);
-
-                if (copiaA.EstaEnConflicto(copiaB, distanciaSeguridad))
-                {
-                    conflicto = true;
-                }
+                copia.Mover(tiempoCiclo, numero);
+                conflicto = copia.HayConflicto(distanciaSeguridad, numero);
             }
-
             return conflicto;
         }
 
-        public bool ResolverConflicto()
-        // cambia la velocidad del vuelo B lo minimo posible para que no haya conflicto.
-        // Devuelve true si lo consigue; si no, deja la velocidad como estaba y devuelve false
+        public double[] RecomendarVelocidades()
+        // propone una velocidad para cada vuelo de manera que no haya ningun conflicto.
+        // No cambia los vuelos reales: el usuario decide si acepta la propuesta.
+        // Vamos vuelo a vuelo: el primero se queda igual y a cada siguiente le buscamos el cambio
+        // mas pequeño que lo deja sin conflicto con los anteriores (que ya estan arreglados).
+        // Devuelve las velocidades propuestas, o null si no se encuentra solucion
         {
-            double velocidadOriginal = vueloB.GetVelocidad();
-            double paso = velocidadOriginal / 100; // vamos probando de 1% en 1%
-            bool resuelto = false;
+            int n = vuelos.Numero();
+            double[] propuesta = new double[n];
+            int i = 0;
+            while (i < n)
+            {
+                propuesta[i] = vuelos.GetFlightPlan(i).GetVelocidad();
+                i++;
+            }
+
+            // Una sola copia para todas las pruebas: antes de cada prueba se reinicia
+            FlightPlanList copia = vuelos.Copia();
+            bool posible = true;
+            int j = 1;
+            while (posible && j < n)
+            {
+                if (ConflictoConVelocidades(copia, propuesta, j + 1))
+                {
+                    posible = BuscarVelocidad(copia, propuesta, j);
+                }
+                j++;
+            }
+
+            if (!posible)
+            {
+                return null;
+            }
+            return propuesta;
+        }
+
+        private bool BuscarVelocidad(FlightPlanList copia, double[] propuesta, int j)
+        // prueba velocidades para el vuelo j cada vez mas lejos de la suya: 1% mas lenta, 1% mas rapida,
+        // 2% mas lenta... asi la primera que funciona es el cambio mas pequeño.
+        // Devuelve true si encuentra una (y la deja en propuesta[j]); si no, deja la original
+        {
+            double original = propuesta[j];
+            double paso = original / 100;
+            bool encontrada = false;
             int i = 1;
 
-            // Probamos cada vez un cambio mas grande: 1% mas lento, 1% mas rapido,
-            // 2% mas lento, 2% mas rapido... asi el primero que funciona es el mas pequeño
-            while (!resuelto && i < 100)
+            while (!encontrada && i < 100)
             {
-                vueloB.SetVelocidad(velocidadOriginal - i * paso);
-                if (!AnticipaConflicto())
+                propuesta[j] = original - i * paso;
+                if (!ConflictoConVelocidades(copia, propuesta, j + 1))
                 {
-                    resuelto = true;
+                    encontrada = true;
                 }
                 else
                 {
-                    vueloB.SetVelocidad(velocidadOriginal + i * paso);
-                    if (!AnticipaConflicto())
+                    propuesta[j] = original + i * paso;
+                    if (!ConflictoConVelocidades(copia, propuesta, j + 1))
                     {
-                        resuelto = true;
+                        encontrada = true;
                     }
                 }
                 i++;
             }
 
-            if (!resuelto)
+            if (!encontrada)
             {
-                vueloB.SetVelocidad(velocidadOriginal);
+                propuesta[j] = original;
             }
+            return encontrada;
+        }
 
-            return resuelto;
+        private bool ConflictoConVelocidades(FlightPlanList copia, double[] velocidades, int numero)
+        // pone a los primeros "numero" vuelos de la copia las velocidades indicadas, los devuelve a
+        // donde estaban los vuelos reales y dice si entre ellos habra algun conflicto
+        {
+            int i = 0;
+            while (i < numero)
+            {
+                copia.GetFlightPlan(i).SetVelocidad(velocidades[i]);
+                copia.GetFlightPlan(i).Reiniciar();
+                i++;
+            }
+            return ConflictoFuturo(copia, numero);
         }
     }
 }

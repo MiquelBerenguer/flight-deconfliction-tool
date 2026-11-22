@@ -19,3 +19,6 @@ x86/
 
 ## macOS
 .DS_Store
+
+## La libreria de SQLite del curso si se sube
+!SQLite/System.Data.SQLite.dll
