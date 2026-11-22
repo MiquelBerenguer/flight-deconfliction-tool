@@ -44,24 +44,24 @@
             this.dgvVuelos.ReadOnly = true;
             this.dgvVuelos.RowHeadersVisible = false;
             this.dgvVuelos.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvVuelos.Size = new System.Drawing.Size(460, 100);
+            this.dgvVuelos.Size = new System.Drawing.Size(720, 260);
             this.dgvVuelos.TabIndex = 0;
             this.dgvVuelos.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvVuelos_CellClick);
             // 
             // lblAyuda
             // 
             this.lblAyuda.AutoSize = true;
-            this.lblAyuda.Location = new System.Drawing.Point(12, 122);
+            this.lblAyuda.Location = new System.Drawing.Point(12, 282);
             this.lblAyuda.Name = "lblAyuda";
             this.lblAyuda.Size = new System.Drawing.Size(262, 13);
             this.lblAyuda.TabIndex = 1;
-            this.lblAyuda.Text = "Haz clic en un vuelo para ver su distancia con el otro.";
+            this.lblAyuda.Text = "Haz clic en un vuelo para ver su distancia con todos los demás.";
             // 
             // FormDatos
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(484, 147);
+            this.ClientSize = new System.Drawing.Size(744, 307);
             this.Controls.Add(this.lblAyuda);
             this.Controls.Add(this.dgvVuelos);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
@@ -69,7 +69,7 @@
             this.MinimizeBox = false;
             this.Name = "FormDatos";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "Datos de los vuelos";
+            this.Text = "Lista de vuelos en el espacio aéreo";
             ((System.ComponentModel.ISupportInitialize)(this.dgvVuelos)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();

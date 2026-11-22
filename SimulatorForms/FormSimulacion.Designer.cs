@@ -1,4 +1,4 @@
-﻿namespace SimulatorForms
+namespace SimulatorForms
 {
     partial class FormSimulacion
     {
@@ -29,127 +29,142 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            this.pnlMapa = new System.Windows.Forms.Panel();
+            this.pbMapa = new System.Windows.Forms.PictureBox();
+            this.lblControles = new System.Windows.Forms.Label();
             this.btnPaso = new System.Windows.Forms.Button();
-            this.btnReiniciar = new System.Windows.Forms.Button();
+            this.btnDeshacer = new System.Windows.Forms.Button();
+            this.btnComprobar = new System.Windows.Forms.Button();
             this.btnIniciar = new System.Windows.Forms.Button();
             this.btnDetener = new System.Windows.Forms.Button();
-            this.btnPrediccion = new System.Windows.Forms.Button();
-            this.btnDatos = new System.Windows.Forms.Button();
+            this.btnReiniciar = new System.Windows.Forms.Button();
             this.lblTiempo = new System.Windows.Forms.Label();
             this.lblConflicto = new System.Windows.Forms.Label();
-            this.timerSimulacion = new System.Windows.Forms.Timer(this.components);
             this.lblVelocidades = new System.Windows.Forms.Label();
             this.dgvVelocidades = new System.Windows.Forms.DataGridView();
             this.btnAplicar = new System.Windows.Forms.Button();
+            this.lblOtros = new System.Windows.Forms.Label();
+            this.btnLista = new System.Windows.Forms.Button();
+            this.btnGuardar = new System.Windows.Forms.Button();
+            this.lblAyuda = new System.Windows.Forms.Label();
+            this.timerSimulacion = new System.Windows.Forms.Timer(this.components);
+            ((System.ComponentModel.ISupportInitialize)(this.pbMapa)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dgvVelocidades)).BeginInit();
             this.SuspendLayout();
-            // 
-            // pnlMapa
-            // 
-            this.pnlMapa.BackColor = System.Drawing.Color.White;
-            this.pnlMapa.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pnlMapa.Location = new System.Drawing.Point(12, 12);
-            this.pnlMapa.Name = "pnlMapa";
-            this.pnlMapa.Size = new System.Drawing.Size(500, 500);
-            this.pnlMapa.TabIndex = 0;
-            this.pnlMapa.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlMapa_Paint);
-            this.pnlMapa.MouseClick += new System.Windows.Forms.MouseEventHandler(this.pnlMapa_MouseClick);
-            // 
+            //
+            // pbMapa
+            //
+            this.pbMapa.BackColor = System.Drawing.Color.AliceBlue;
+            this.pbMapa.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pbMapa.Location = new System.Drawing.Point(12, 12);
+            this.pbMapa.Name = "pbMapa";
+            this.pbMapa.Size = new System.Drawing.Size(600, 600);
+            this.pbMapa.TabIndex = 0;
+            this.pbMapa.TabStop = false;
+            this.pbMapa.Paint += new System.Windows.Forms.PaintEventHandler(this.pbMapa_Paint);
+            this.pbMapa.MouseClick += new System.Windows.Forms.MouseEventHandler(this.pbMapa_MouseClick);
+            //
+            // lblControles
+            //
+            this.lblControles.AutoSize = true;
+            this.lblControles.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblControles.Location = new System.Drawing.Point(628, 12);
+            this.lblControles.Name = "lblControles";
+            this.lblControles.Size = new System.Drawing.Size(82, 16);
+            this.lblControles.TabIndex = 1;
+            this.lblControles.Text = "Simulación";
+            //
             // btnPaso
-            // 
-            this.btnPaso.Location = new System.Drawing.Point(525, 12);
+            //
+            this.btnPaso.Location = new System.Drawing.Point(630, 34);
             this.btnPaso.Name = "btnPaso";
-            this.btnPaso.Size = new System.Drawing.Size(100, 30);
-            this.btnPaso.TabIndex = 1;
+            this.btnPaso.Size = new System.Drawing.Size(115, 30);
+            this.btnPaso.TabIndex = 2;
             this.btnPaso.Text = "Paso";
             this.btnPaso.UseVisualStyleBackColor = true;
             this.btnPaso.Click += new System.EventHandler(this.btnPaso_Click);
-            // 
-            // btnReiniciar
-            // 
-            this.btnReiniciar.Location = new System.Drawing.Point(525, 48);
-            this.btnReiniciar.Name = "btnReiniciar";
-            this.btnReiniciar.Size = new System.Drawing.Size(100, 30);
-            this.btnReiniciar.TabIndex = 2;
-            this.btnReiniciar.Text = "Reiniciar";
-            this.btnReiniciar.UseVisualStyleBackColor = true;
-            this.btnReiniciar.Click += new System.EventHandler(this.btnReiniciar_Click);
-            // 
+            //
+            // btnDeshacer
+            //
+            this.btnDeshacer.Location = new System.Drawing.Point(752, 34);
+            this.btnDeshacer.Name = "btnDeshacer";
+            this.btnDeshacer.Size = new System.Drawing.Size(115, 30);
+            this.btnDeshacer.TabIndex = 3;
+            this.btnDeshacer.Text = "Deshacer paso";
+            this.btnDeshacer.UseVisualStyleBackColor = true;
+            this.btnDeshacer.Click += new System.EventHandler(this.btnDeshacer_Click);
+            //
+            // btnComprobar
+            //
+            this.btnComprobar.Location = new System.Drawing.Point(874, 34);
+            this.btnComprobar.Name = "btnComprobar";
+            this.btnComprobar.Size = new System.Drawing.Size(115, 30);
+            this.btnComprobar.TabIndex = 4;
+            this.btnComprobar.Text = "Anticipar conflictos";
+            this.btnComprobar.UseVisualStyleBackColor = true;
+            this.btnComprobar.Click += new System.EventHandler(this.btnComprobar_Click);
+            //
             // btnIniciar
-            // 
-            this.btnIniciar.Location = new System.Drawing.Point(525, 96);
+            //
+            this.btnIniciar.Location = new System.Drawing.Point(630, 70);
             this.btnIniciar.Name = "btnIniciar";
-            this.btnIniciar.Size = new System.Drawing.Size(100, 30);
-            this.btnIniciar.TabIndex = 3;
-            this.btnIniciar.Text = "Iniciar";
+            this.btnIniciar.Size = new System.Drawing.Size(115, 30);
+            this.btnIniciar.TabIndex = 5;
+            this.btnIniciar.Text = "Iniciar automático";
             this.btnIniciar.UseVisualStyleBackColor = true;
             this.btnIniciar.Click += new System.EventHandler(this.btnIniciar_Click);
-            // 
+            //
             // btnDetener
-            // 
-            this.btnDetener.Location = new System.Drawing.Point(525, 132);
+            //
+            this.btnDetener.Location = new System.Drawing.Point(752, 70);
             this.btnDetener.Name = "btnDetener";
-            this.btnDetener.Size = new System.Drawing.Size(100, 30);
-            this.btnDetener.TabIndex = 4;
+            this.btnDetener.Size = new System.Drawing.Size(115, 30);
+            this.btnDetener.TabIndex = 6;
             this.btnDetener.Text = "Detener";
             this.btnDetener.UseVisualStyleBackColor = true;
             this.btnDetener.Click += new System.EventHandler(this.btnDetener_Click);
-            // 
-            // btnPrediccion
-            // 
-            this.btnPrediccion.Location = new System.Drawing.Point(525, 180);
-            this.btnPrediccion.Name = "btnPrediccion";
-            this.btnPrediccion.Size = new System.Drawing.Size(100, 30);
-            this.btnPrediccion.TabIndex = 5;
-            this.btnPrediccion.Text = "¿Habra conflicto?";
-            this.btnPrediccion.UseVisualStyleBackColor = true;
-            this.btnPrediccion.Click += new System.EventHandler(this.btnPrediccion_Click);
-            // 
-            // btnDatos
-            // 
-            this.btnDatos.Location = new System.Drawing.Point(525, 216);
-            this.btnDatos.Name = "btnDatos";
-            this.btnDatos.Size = new System.Drawing.Size(100, 30);
-            this.btnDatos.TabIndex = 6;
-            this.btnDatos.Text = "Datos vuelos";
-            this.btnDatos.UseVisualStyleBackColor = true;
-            this.btnDatos.Click += new System.EventHandler(this.btnDatos_Click);
-            // 
+            //
+            // btnReiniciar
+            //
+            this.btnReiniciar.Location = new System.Drawing.Point(874, 70);
+            this.btnReiniciar.Name = "btnReiniciar";
+            this.btnReiniciar.Size = new System.Drawing.Size(115, 30);
+            this.btnReiniciar.TabIndex = 7;
+            this.btnReiniciar.Text = "Reiniciar";
+            this.btnReiniciar.UseVisualStyleBackColor = true;
+            this.btnReiniciar.Click += new System.EventHandler(this.btnReiniciar_Click);
+            //
             // lblTiempo
-            // 
+            //
             this.lblTiempo.AutoSize = true;
-            this.lblTiempo.Location = new System.Drawing.Point(525, 264);
+            this.lblTiempo.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblTiempo.Location = new System.Drawing.Point(628, 114);
             this.lblTiempo.Name = "lblTiempo";
-            this.lblTiempo.Size = new System.Drawing.Size(64, 13);
-            this.lblTiempo.TabIndex = 7;
+            this.lblTiempo.Size = new System.Drawing.Size(90, 16);
+            this.lblTiempo.TabIndex = 8;
             this.lblTiempo.Text = "Tiempo: 0 min";
-            // 
+            //
             // lblConflicto
-            // 
-            this.lblConflicto.AutoSize = true;
+            //
+            this.lblConflicto.BackColor = System.Drawing.Color.Red;
             this.lblConflicto.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblConflicto.ForeColor = System.Drawing.Color.Red;
-            this.lblConflicto.Location = new System.Drawing.Point(525, 289);
+            this.lblConflicto.ForeColor = System.Drawing.Color.White;
+            this.lblConflicto.Location = new System.Drawing.Point(630, 138);
             this.lblConflicto.Name = "lblConflicto";
-            this.lblConflicto.Size = new System.Drawing.Size(87, 16);
-            this.lblConflicto.TabIndex = 8;
-            this.lblConflicto.Text = "CONFLICTO";
+            this.lblConflicto.Size = new System.Drawing.Size(359, 40);
+            this.lblConflicto.TabIndex = 9;
+            this.lblConflicto.Text = "¡ALARMA! Conflicto";
+            this.lblConflicto.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.lblConflicto.Visible = false;
-            // 
-            // timerSimulacion
-            // 
-            this.timerSimulacion.Interval = 500;
-            this.timerSimulacion.Tick += new System.EventHandler(this.timerSimulacion_Tick);
             //
             // lblVelocidades
             //
             this.lblVelocidades.AutoSize = true;
-            this.lblVelocidades.Location = new System.Drawing.Point(525, 320);
+            this.lblVelocidades.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblVelocidades.Location = new System.Drawing.Point(628, 190);
             this.lblVelocidades.Name = "lblVelocidades";
-            this.lblVelocidades.Size = new System.Drawing.Size(170, 13);
-            this.lblVelocidades.TabIndex = 9;
-            this.lblVelocidades.Text = "Velocidades (puedes cambiarlas):";
+            this.lblVelocidades.Size = new System.Drawing.Size(300, 16);
+            this.lblVelocidades.TabIndex = 10;
+            this.lblVelocidades.Text = "Velocidades (cámbialas y pulsa Aplicar)";
             //
             // dgvVelocidades
             //
@@ -157,44 +172,97 @@
             this.dgvVelocidades.AllowUserToDeleteRows = false;
             this.dgvVelocidades.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvVelocidades.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dgvVelocidades.Location = new System.Drawing.Point(525, 338);
+            this.dgvVelocidades.Location = new System.Drawing.Point(630, 210);
             this.dgvVelocidades.Name = "dgvVelocidades";
             this.dgvVelocidades.RowHeadersVisible = false;
-            this.dgvVelocidades.Size = new System.Drawing.Size(200, 75);
-            this.dgvVelocidades.TabIndex = 10;
+            this.dgvVelocidades.Size = new System.Drawing.Size(359, 270);
+            this.dgvVelocidades.TabIndex = 11;
             //
             // btnAplicar
             //
-            this.btnAplicar.Location = new System.Drawing.Point(525, 419);
+            this.btnAplicar.Location = new System.Drawing.Point(630, 486);
             this.btnAplicar.Name = "btnAplicar";
-            this.btnAplicar.Size = new System.Drawing.Size(130, 30);
-            this.btnAplicar.TabIndex = 11;
+            this.btnAplicar.Size = new System.Drawing.Size(150, 30);
+            this.btnAplicar.TabIndex = 12;
             this.btnAplicar.Text = "Aplicar velocidades";
             this.btnAplicar.UseVisualStyleBackColor = true;
             this.btnAplicar.Click += new System.EventHandler(this.btnAplicar_Click);
+            //
+            // lblOtros
+            //
+            this.lblOtros.AutoSize = true;
+            this.lblOtros.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblOtros.Location = new System.Drawing.Point(628, 528);
+            this.lblOtros.Name = "lblOtros";
+            this.lblOtros.Size = new System.Drawing.Size(50, 16);
+            this.lblOtros.TabIndex = 13;
+            this.lblOtros.Text = "Vuelos";
+            //
+            // btnLista
+            //
+            this.btnLista.Location = new System.Drawing.Point(630, 548);
+            this.btnLista.Name = "btnLista";
+            this.btnLista.Size = new System.Drawing.Size(150, 30);
+            this.btnLista.TabIndex = 14;
+            this.btnLista.Text = "Lista y distancias";
+            this.btnLista.UseVisualStyleBackColor = true;
+            this.btnLista.Click += new System.EventHandler(this.btnLista_Click);
+            //
+            // btnGuardar
+            //
+            this.btnGuardar.Location = new System.Drawing.Point(789, 548);
+            this.btnGuardar.Name = "btnGuardar";
+            this.btnGuardar.Size = new System.Drawing.Size(200, 30);
+            this.btnGuardar.TabIndex = 15;
+            this.btnGuardar.Text = "Guardar vuelos y salir...";
+            this.btnGuardar.UseVisualStyleBackColor = true;
+            this.btnGuardar.Click += new System.EventHandler(this.btnGuardar_Click);
+            //
+            // lblAyuda
+            //
+            this.lblAyuda.AutoSize = true;
+            this.lblAyuda.ForeColor = System.Drawing.Color.DimGray;
+            this.lblAyuda.Location = new System.Drawing.Point(628, 592);
+            this.lblAyuda.Name = "lblAyuda";
+            this.lblAyuda.Size = new System.Drawing.Size(250, 13);
+            this.lblAyuda.TabIndex = 16;
+            this.lblAyuda.Text = "Haz clic en un avión del mapa para ver sus datos.";
+            //
+            // timerSimulacion
+            //
+            this.timerSimulacion.Interval = 300;
+            this.timerSimulacion.Tick += new System.EventHandler(this.timerSimulacion_Tick);
             //
             // FormSimulacion
             //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(740, 524);
+            this.ClientSize = new System.Drawing.Size(1002, 624);
+            this.Controls.Add(this.lblAyuda);
+            this.Controls.Add(this.btnGuardar);
+            this.Controls.Add(this.btnLista);
+            this.Controls.Add(this.lblOtros);
             this.Controls.Add(this.btnAplicar);
             this.Controls.Add(this.dgvVelocidades);
             this.Controls.Add(this.lblVelocidades);
             this.Controls.Add(this.lblConflicto);
             this.Controls.Add(this.lblTiempo);
-            this.Controls.Add(this.btnDatos);
-            this.Controls.Add(this.btnPrediccion);
+            this.Controls.Add(this.btnReiniciar);
             this.Controls.Add(this.btnDetener);
             this.Controls.Add(this.btnIniciar);
-            this.Controls.Add(this.btnReiniciar);
+            this.Controls.Add(this.btnComprobar);
+            this.Controls.Add(this.btnDeshacer);
             this.Controls.Add(this.btnPaso);
-            this.Controls.Add(this.pnlMapa);
+            this.Controls.Add(this.lblControles);
+            this.Controls.Add(this.pbMapa);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
             this.Name = "FormSimulacion";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "Simulacion";
+            this.Text = "Simulación";
+            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.FormSimulacion_FormClosing);
+            this.Shown += new System.EventHandler(this.FormSimulacion_Shown);
+            ((System.ComponentModel.ISupportInitialize)(this.pbMapa)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dgvVelocidades)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -203,18 +271,23 @@
 
         #endregion
 
-        private System.Windows.Forms.Panel pnlMapa;
+        private System.Windows.Forms.PictureBox pbMapa;
+        private System.Windows.Forms.Label lblControles;
         private System.Windows.Forms.Button btnPaso;
-        private System.Windows.Forms.Button btnReiniciar;
+        private System.Windows.Forms.Button btnDeshacer;
+        private System.Windows.Forms.Button btnComprobar;
         private System.Windows.Forms.Button btnIniciar;
         private System.Windows.Forms.Button btnDetener;
-        private System.Windows.Forms.Button btnPrediccion;
-        private System.Windows.Forms.Button btnDatos;
+        private System.Windows.Forms.Button btnReiniciar;
         private System.Windows.Forms.Label lblTiempo;
         private System.Windows.Forms.Label lblConflicto;
-        private System.Windows.Forms.Timer timerSimulacion;
         private System.Windows.Forms.Label lblVelocidades;
         private System.Windows.Forms.DataGridView dgvVelocidades;
         private System.Windows.Forms.Button btnAplicar;
+        private System.Windows.Forms.Label lblOtros;
+        private System.Windows.Forms.Button btnLista;
+        private System.Windows.Forms.Button btnGuardar;
+        private System.Windows.Forms.Label lblAyuda;
+        private System.Windows.Forms.Timer timerSimulacion;
     }
 }

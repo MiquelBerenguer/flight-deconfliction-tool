@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace FlightLib
 {
@@ -61,6 +59,10 @@ namespace FlightLib
         public Position GetCurrentPosition()
         // getter del atributo currentPosition
         { return currentPosition; }
+
+        public void SetCurrentPosition(Position posicion)
+        // setter del atributo currentPosition (lo usa deshacer para volver a la posicion anterior)
+        { this.currentPosition = posicion; }
 
         public Position GetFinalPosition()
         // getter del atributo finalPosition

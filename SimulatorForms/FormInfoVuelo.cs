@@ -3,9 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 using FlightLib;
 
@@ -21,19 +19,25 @@ namespace SimulatorForms
 
         // Constructores
 
-        public FormInfoVuelo(FlightPlan vuelo, FlightPlan otro)
-        // muestra los datos del vuelo clicado y su distancia con el otro, y deja cambiar su velocidad
+        public FormInfoVuelo(FlightPlan vuelo)
+        // muestra los datos del vuelo clicado y deja cambiar su velocidad
         {
             InitializeComponent();
 
-            double distancia = vuelo.GetCurrentPosition().Distancia(otro.GetCurrentPosition());
-            lblInfo.Text = "Identificador: " + vuelo.GetId() + "\n" +
-                "Compañia: " + vuelo.GetEmpresa() + "\n" +
-                "Posicion actual: (" + vuelo.GetCurrentPosition().GetX().ToString("F2") + ", " +
+            string estado = "En vuelo";
+            if (vuelo.HaLlegado())
+            {
+                estado = "Ha llegado a su destino";
+            }
+
+            lblInfo.Text = "Vuelo: " + vuelo.GetId() + "\n" +
+                "Compañía: " + vuelo.GetEmpresa() + "\n" +
+                "Posición actual: (" + vuelo.GetCurrentPosition().GetX().ToString("F2") + ", " +
                     vuelo.GetCurrentPosition().GetY().ToString("F2") + ")\n" +
                 "Destino: (" + vuelo.GetFinalPosition().GetX().ToString("F2") + ", " +
                     vuelo.GetFinalPosition().GetY().ToString("F2") + ")\n" +
-                "Distancia con " + otro.GetId() + ": " + distancia.ToString("F2");
+                "Estado: " + estado;
+            this.Text = "Vuelo " + vuelo.GetId();
 
             velocidadOriginal = vuelo.GetVelocidad();
             textoOriginal = velocidadOriginal.ToString("F2");
@@ -68,7 +72,7 @@ namespace SimulatorForms
             }
             catch (FormatException)
             {
-                MessageBox.Show("La velocidad tiene que ser un numero.");
+                MessageBox.Show("La velocidad tiene que ser un número.");
             }
         }
 
