@@ -28,6 +28,13 @@ namespace SimulatorForms
         float avionY;
         double rumbo; // direccion del morro en radianes
         float[,] brillo; // brillo (0 a 1) de cada punto del fondo, para la estela
+        float avionEscala; // tamaño del avion (crece al despegar)
+        int vuelta; // ciclos que le quedan al bucle del avion (0 = no esta haciendo el bucle)
+        bool despegando; // true mientras el avion despega tras entrar
+        int ciclosDespegue; // ciclos transcurridos desde que empezo el despegue
+        int sacudida; // ciclos de la sacudida de la tarjeta (0 = parada)
+        int desplazado; // pixeles que estan movidos ahora los controles por la sacudida
+        int[] pasosSacudida; // desplazamientos pequeños de la sacudida, uno cada dos ciclos
 
         // Constructores
 
@@ -43,6 +50,9 @@ namespace SimulatorForms
             avionX = 60;
             avionY = 60;
             rumbo = 0.5;
+            avionEscala = 1.1F;
+            pasosSacudida = new int[] { -10, 10, -8, 8, -5, 5, -3, 3, -1, 1, 0 };
+            this.MouseDown += new MouseEventHandler(FormLogin_MouseDown);
             brillo = new float[Screen.PrimaryScreen.Bounds.Width / 24 + 2, Screen.PrimaryScreen.Bounds.Height / 24 + 2];
             reloj = new Timer();
             reloj.Interval = 20;
@@ -91,38 +101,112 @@ namespace SimulatorForms
             lblDemo.Top = 436 + desplazamiento;
             lnkModo.Text = texto;
             lnkModo.LinkArea = new LinkArea(texto.IndexOf(palabra), palabra.Length);
-            tarjeta = new Rectangle(80, 60, 360, 420 + desplazamiento);
+            tarjeta = new Rectangle(80 + desplazado, 60, 360, 420 + desplazamiento);
             Invalidate();
         }
 
         private void reloj_Tick(object sender, EventArgs e)
-        // cada 20 ms el avion gira y avanza hacia el raton y los puntos que pasa se iluminan
+        // cada 20 ms mueve el avion (sigue al raton, hace el bucle, se aparta o despega) y sacude la tarjeta si toca
         {
-            Rectangle zona = new Rectangle((int)avionX - 30, (int)avionY - 30, 60, 60);
+            Rectangle zona = new Rectangle((int)avionX - 45, (int)avionY - 45, 90, 90);
             Point raton = PointToClient(Cursor.Position);
             double dx = raton.X - avionX;
             double dy = raton.Y - avionY;
             double distancia = Math.Sqrt(dx * dx + dy * dy);
+            double velocidad = distancia * 0.07;
+            if (velocidad < 3) { velocidad = 3; }
+            if (velocidad > 10) { velocidad = 10; }
 
-            // gira suavemente hacia el raton por el camino mas corto
-            double dif = Math.Atan2(dy, dx) - rumbo;
+            if (despegando)
+            {
+                // sube hacia la esquina de arriba a la derecha cada vez mas rapido y mas grande
+                GirarHacia(-0.7);
+                ciclosDespegue++;
+                velocidad = 8 + ciclosDespegue * 0.8;
+                avionEscala = 1.1F + ciclosDespegue * 0.03F;
+            }
+            else if (vuelta > 0)
+            {
+                // bucle rapido: da una vuelta completa en 25 ciclos
+                rumbo += 2 * Math.PI / 25;
+                vuelta--;
+                velocidad = 6;
+            }
+            else
+            {
+                // si se escribe la contraseña se aleja del raton; si no, va hacia el
+                double objetivo = Math.Atan2(dy, dx);
+                if (txtPassword.Focused || txtRepetir.Focused)
+                {
+                    objetivo += Math.PI;
+                }
+                GirarHacia(objetivo);
+            }
+
+            // nunca se para, asi que si el raton no se mueve da vueltas
+            avionX += (float)(Math.Cos(rumbo) * velocidad);
+            avionY += (float)(Math.Sin(rumbo) * velocidad);
+            if (!despegando)
+            {
+                // sin despegar no sale de la ventana
+                if (avionX < 0) { avionX = 0; }
+                if (avionY < 0) { avionY = 0; }
+                if (avionX > ClientSize.Width) { avionX = ClientSize.Width; }
+                if (avionY > ClientSize.Height) { avionY = ClientSize.Height; }
+            }
+
+            ActualizarEstela();
+            zona = Rectangle.Union(zona, new Rectangle((int)avionX - 45, (int)avionY - 45, 90, 90));
+            Invalidate(zona);
+
+            if (sacudida > 0)
+            {
+                Sacudir();
+            }
+            // se abre la pagina principal al salir de la ventana, o por tiempo para no bloquear nunca el acceso
+            if (despegando && (avionX > ClientSize.Width + 40 || avionY < -40 || ciclosDespegue >= 100))
+            {
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+            }
+        }
+
+        private void GirarHacia(double objetivo)
+        // gira el rumbo del avion un poco hacia el angulo objetivo (radianes) por el camino mas corto
+        {
+            double dif = objetivo - rumbo;
             while (dif > Math.PI) { dif -= 2 * Math.PI; }
             while (dif < -Math.PI) { dif += 2 * Math.PI; }
             double giro = dif * 0.15;
             if (giro > 0.1) { giro = 0.1; }
             if (giro < -0.1) { giro = -0.1; }
             rumbo += giro;
+        }
 
-            // va mas rapido cuanto mas lejos esta; nunca se para, asi que si el raton no se mueve da vueltas
-            double velocidad = distancia * 0.07;
-            if (velocidad < 3) { velocidad = 3; }
-            if (velocidad > 10) { velocidad = 10; }
-            avionX += (float)(Math.Cos(rumbo) * velocidad);
-            avionY += (float)(Math.Sin(rumbo) * velocidad);
+        private void Sacudir()
+        // mueve la tarjeta y sus controles al siguiente desplazamiento pequeño de la sacudida
+        {
+            int nuevo = pasosSacudida[(pasosSacudida.Length * 2 - sacudida) / 2];
+            int delta = nuevo - desplazado;
+            foreach (Control c in this.Controls)
+            {
+                c.Left += delta;
+            }
+            tarjeta.X += delta;
+            desplazado = nuevo;
+            sacudida--;
+            Invalidate();
+        }
 
-            ActualizarEstela();
-            zona = Rectangle.Union(zona, new Rectangle((int)avionX - 30, (int)avionY - 30, 60, 60));
-            Invalidate(zona);
+        private void FormLogin_MouseDown(object sender, MouseEventArgs e)
+        // si se pulsa sobre el avion hace un bucle
+        {
+            double dx = e.X - avionX;
+            double dy = e.Y - avionY;
+            if (!despegando && vuelta == 0 && Math.Sqrt(dx * dx + dy * dy) < 30)
+            {
+                vuelta = 25;
+            }
         }
 
         private void ActualizarEstela()
@@ -228,7 +312,7 @@ namespace SimulatorForms
 
             // avion mascota que sigue al raton, por encima del fondo y por debajo de los controles
             SolidBrush cuerpo = new SolidBrush(Color.FromArgb(24, 31, 45));
-            avion.Dibujar(g, cuerpo, avionX, avionY, 1.1F, (float)(rumbo * 180 / Math.PI));
+            avion.Dibujar(g, cuerpo, avionX, avionY, avionEscala, (float)(rumbo * 180 / Math.PI));
             cuerpo.Dispose();
         }
 
@@ -286,9 +370,11 @@ namespace SimulatorForms
             string nombre = txtUsuario.Text.Trim();
             if (gestion.Login(nombre, txtPassword.Text))
             {
+                // el avion despega y cuando sale de la ventana el reloj cierra el formulario
                 usuario = nombre;
-                this.DialogResult = DialogResult.OK;
-                this.Close();
+                btnEntrar.Enabled = false;
+                lnkModo.Enabled = false;
+                despegando = true;
                 return;
             }
             if (gestion.ExisteUsuario(nombre))
@@ -301,6 +387,7 @@ namespace SimulatorForms
             }
             txtPassword.Text = "";
             txtPassword.Focus();
+            sacudida = pasosSacudida.Length * 2;
         }
 
         private void Registrar()
