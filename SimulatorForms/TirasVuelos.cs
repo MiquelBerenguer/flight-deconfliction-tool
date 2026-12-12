@@ -34,7 +34,7 @@ namespace SimulatorForms
         private int AltoDe(int numeroVuelos, int altoVista)
         // devuelve el alto de cada tira: el normal, o menor si no caben todas en la vista
         {
-            int disponible = altoVista - 2 * margen - 40;
+            int disponible = altoVista - 2 * margen - 100;
             int necesario = numeroVuelos * (alto + separacion);
             if (necesario <= disponible || numeroVuelos == 0)
             {
