@@ -59,6 +59,12 @@
     <Compile Include="FormCompanias.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="FormResolver.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormResolver.Designer.cs">
+      <DependentUpon>FormResolver.cs</DependentUpon>
+    </Compile>
     <Compile Include="FormCompanias.Designer.cs">
       <DependentUpon>FormCompanias.cs</DependentUpon>
     </Compile>

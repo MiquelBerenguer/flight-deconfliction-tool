@@ -589,6 +589,59 @@ namespace SimulatorForms
             ComprobarConflictos();
         }
 
+        private void btnResolver_Click(object sender, EventArgs e)
+        // deja elegir resolver por velocidad o por nivel y, si se acepta, aplica la propuesta desde el principio
+        {
+            timerSimulacion.Stop();
+
+            if (!simulacion.AnticipaConflicto())
+            {
+                MessageBox.Show("No se anticipa ningún conflicto.", "Resolver", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (simulacion.GetTiempoTranscurrido() > 0)
+            {
+                MessageBox.Show("Pulsa Reiniciar y vuelve a resolverlo para ver una propuesta.", "Resolver",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            FormResolver formResolver = new FormResolver(simulacion);
+            if (formResolver.ShowDialog() == DialogResult.OK)
+            {
+                // Lo que no se cambia en el modo elegido se queda como esta
+                double[] nuevas = formResolver.GetVelocidades();
+                if (nuevas == null)
+                {
+                    nuevas = VelocidadesActuales();
+                }
+                int[] nuevosNiveles = formResolver.GetNiveles();
+                if (nuevosNiveles == null)
+                {
+                    nuevosNiveles = NivelesActuales();
+                }
+
+                simulacion.CambiarVelocidades(nuevas);
+                int i = 0;
+                while (i < nuevosNiveles.Length)
+                {
+                    simulacion.CambiarNivel(i, nuevosNiveles[i]);
+                    i++;
+                }
+
+                ActualizarTablaVelocidades();
+                conflictosComprobados = false;
+                ActualizarPantalla();
+
+                DialogResult verInforme = MessageBox.Show("Cambios aplicados. La simulación vuelve a empezar desde el principio.\n\n" +
+                    "¿Quieres ver el informe de cambios para avisar a las compañías?", "Resolver", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                if (verInforme == DialogResult.Yes)
+                {
+                    MostrarInforme();
+                }
+            }
+        }
+
         private void ActualizarTablaVelocidades()
         // pone en la tabla la velocidad y el nivel que tiene ahora cada vuelo.
         // No se llama en cada tick del timer, si no borraria lo que el usuario esta escribiendo

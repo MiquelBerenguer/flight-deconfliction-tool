@@ -34,6 +34,7 @@ namespace SimulatorForms
             this.btnPaso = new System.Windows.Forms.Button();
             this.btnDeshacer = new System.Windows.Forms.Button();
             this.btnComprobar = new System.Windows.Forms.Button();
+            this.btnResolver = new System.Windows.Forms.Button();
             this.btnIniciar = new System.Windows.Forms.Button();
             this.btnDetener = new System.Windows.Forms.Button();
             this.btnReiniciar = new System.Windows.Forms.Button();
@@ -107,6 +108,16 @@ namespace SimulatorForms
             this.btnComprobar.Text = "Anticipar conflictos";
             this.btnComprobar.UseVisualStyleBackColor = true;
             this.btnComprobar.Click += new System.EventHandler(this.btnComprobar_Click);
+            //
+            // btnResolver
+            //
+            this.btnResolver.Location = new System.Drawing.Point(874, 106);
+            this.btnResolver.Name = "btnResolver";
+            this.btnResolver.Size = new System.Drawing.Size(115, 30);
+            this.btnResolver.TabIndex = 7;
+            this.btnResolver.Text = "Resolver";
+            this.btnResolver.UseVisualStyleBackColor = true;
+            this.btnResolver.Click += new System.EventHandler(this.btnResolver_Click);
             //
             // btnIniciar
             //
@@ -278,6 +289,7 @@ namespace SimulatorForms
             this.Controls.Add(this.btnDetener);
             this.Controls.Add(this.btnIniciar);
             this.Controls.Add(this.btnComprobar);
+            this.Controls.Add(this.btnResolver);
             this.Controls.Add(this.btnDeshacer);
             this.Controls.Add(this.btnPaso);
             this.Controls.Add(this.lblControles);
@@ -302,6 +314,7 @@ namespace SimulatorForms
         private System.Windows.Forms.Button btnPaso;
         private System.Windows.Forms.Button btnDeshacer;
         private System.Windows.Forms.Button btnComprobar;
+        private System.Windows.Forms.Button btnResolver;
         private System.Windows.Forms.Button btnIniciar;
         private System.Windows.Forms.Button btnDetener;
         private System.Windows.Forms.Button btnReiniciar;
