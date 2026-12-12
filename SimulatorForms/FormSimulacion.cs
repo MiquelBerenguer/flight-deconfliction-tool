@@ -36,6 +36,7 @@ namespace SimulatorForms
         bool hanArrastrado; // si el raton se ha movido de verdad mientras estaba pulsado
         Point ultimoPunto; // ultima posicion del raton mientras se arrastra
 
+        TirasVuelos tiras; // tiras de vuelos e insignia de conflictos dibujadas sobre la vista 3D
         DibujoAvion silueta; // la silueta de avion que se dibuja en cada vuelo (la misma que la del login)
         FlightPlan seleccionado; // vuelo seleccionado con el clic (null si ninguno)
         Timer timerPulso; // hace latir el halo rojo de los vuelos en conflicto
@@ -57,6 +58,7 @@ namespace SimulatorForms
             this.margen = 30;
             this.proyeccion = new Proyeccion3D();
             this.silueta = new DibujoAvion();
+            this.tiras = new TirasVuelos();
             this.seleccionado = null;
             this.fasePulso = 0;
             this.timerPulso = new Timer();
@@ -208,6 +210,10 @@ namespace SimulatorForms
                 DibujarVuelo(e.Graphics, vuelos.GetFlightPlan(i), i);
                 i++;
             }
+
+            // Tiras e insignia encima del 3D, con transparencia
+            tiras.Dibujar(e.Graphics, pbMapa.ClientSize.Width, pbMapa.ClientSize.Height, vuelos, enConflicto, seleccionado,
+                simulacion.GetDistanciaSeguridad(), simulacion.GetSeparacionVertical(), simulacion.GetTiempoTranscurrido());
         }
 
         private void DibujarVuelo(Graphics g, FlightPlan vuelo, int i)
@@ -841,6 +847,15 @@ namespace SimulatorForms
             // Si se ha arrastrado para girar, no es un clic sobre un avion
             if (hanArrastrado)
             {
+                return;
+            }
+
+            // Si se clica una tira, se selecciona ese vuelo sin abrir sus datos
+            int tira = tiras.VueloEnPunto(e.X, e.Y, simulacion.GetVuelos().Numero(), pbMapa.ClientSize.Height);
+            if (tira >= 0)
+            {
+                seleccionado = simulacion.GetVuelos().GetFlightPlan(tira);
+                pbMapa.Invalidate();
                 return;
             }
             List<FlightPlan> clicados = VuelosEnPixel(e.X, e.Y);
