@@ -50,6 +50,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="DibujoAvion.cs" />
+    <Compile Include="TirasVuelos.cs" />
     <Compile Include="FormCambios.cs">
       <SubType>Form</SubType>
     </Compile>
