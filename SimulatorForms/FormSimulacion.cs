@@ -36,6 +36,11 @@ namespace SimulatorForms
         bool hanArrastrado; // si el raton se ha movido de verdad mientras estaba pulsado
         Point ultimoPunto; // ultima posicion del raton mientras se arrastra
 
+        DibujoAvion silueta; // la silueta de avion que se dibuja en cada vuelo (la misma que la del login)
+        FlightPlan seleccionado; // vuelo seleccionado con el clic (null si ninguno)
+        Timer timerPulso; // hace latir el halo rojo de los vuelos en conflicto
+        double fasePulso; // punto del latido, en radianes
+
         Brush[] colores; // un color para cada vuelo (se repiten si hay mas vuelos que colores)
         Pen[] lapices; // los mismos colores para las lineas
 
@@ -51,6 +56,13 @@ namespace SimulatorForms
             this.conflictosComprobados = false;
             this.margen = 30;
             this.proyeccion = new Proyeccion3D();
+            this.silueta = new DibujoAvion();
+            this.seleccionado = null;
+            this.fasePulso = 0;
+            this.timerPulso = new Timer();
+            this.timerPulso.Interval = 60;
+            this.timerPulso.Tick += new EventHandler(timerPulso_Tick);
+            this.timerPulso.Start();
 
             colores = new Brush[] { Brushes.Blue, Brushes.Green, Brushes.DarkOrange, Brushes.Purple,
                 Brushes.Teal, Brushes.Brown, Brushes.DeepPink, Brushes.Olive };
@@ -188,6 +200,7 @@ namespace SimulatorForms
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             DibujarSuelo(e.Graphics);
             FlightPlanList vuelos = simulacion.GetVuelos();
+            DibujarEnlaces(e.Graphics);
 
             int i = 0;
             while (i < vuelos.Numero())
@@ -226,22 +239,100 @@ namespace SimulatorForms
             vertical.Dispose();
             g.FillEllipse(Brushes.Gray, suelo.X - 2, suelo.Y - 2, 4, 4);
 
-            // Avion: un punto de 10x10 centrado en la posicion actual, con su identificador
-            g.FillEllipse(relleno, avion.X - 5, avion.Y - 5, 10, 10);
+            // Halos: rojo que late si esta en conflicto, azul si esta seleccionado
+            double radio = simulacion.GetDistanciaSeguridad() / 2;
+            if (enConflicto[i])
+            {
+                double latido = 0.5 + 0.5 * Math.Sin(fasePulso);
+                SolidBrush halo = new SolidBrush(Color.FromArgb(40 + (int)(90 * latido), 220, 30, 30));
+                g.FillPolygon(halo, PuntosCirculo(xAvion, yAvion, z, radio * (0.6 + 0.4 * latido)));
+                halo.Dispose();
+            }
+            if (vuelo == seleccionado)
+            {
+                SolidBrush azul = new SolidBrush(Color.FromArgb(70, 30, 110, 230));
+                g.FillPolygon(azul, PuntosCirculo(xAvion, yAvion, z, radio * 0.7));
+                azul.Dispose();
+            }
+
+            // Avion: silueta tumbada a su nivel, con el morro hacia su destino, y su identificador
+            g.FillPolygon(relleno, PuntosAvion(vuelo, xAvion, yAvion, z));
             g.DrawString(vuelo.GetId(), this.Font, relleno, avion.X + 7, avion.Y - 7);
 
             // Elipse de seguridad de radio la mitad de la distancia de seguridad (un circulo en el aire,
             // que en la vista 3D se ve como elipse): si las de dos vuelos se tocan, estan en conflicto
-            double radio = simulacion.GetDistanciaSeguridad() / 2;
+            g.DrawPolygon(lapiz, PuntosCirculo(xAvion, yAvion, z, radio));
+        }
+
+        private PointF[] PuntosCirculo(double x, double y, double z, double radio)
+        // devuelve los pixeles de un circulo horizontal de ese radio centrado en (x, y) a la altura z
+        {
             PointF[] circulo = new PointF[36];
             int k = 0;
             while (k < circulo.Length)
             {
                 double angulo = 2 * Math.PI * k / circulo.Length;
-                circulo[k] = Punto(xAvion + radio * Math.Cos(angulo), yAvion + radio * Math.Sin(angulo), z);
+                circulo[k] = Punto(x + radio * Math.Cos(angulo), y + radio * Math.Sin(angulo), z);
                 k++;
             }
-            g.DrawPolygon(lapiz, circulo);
+            return circulo;
+        }
+
+        private PointF[] PuntosAvion(FlightPlan vuelo, double x, double y, double z)
+        // devuelve los pixeles de la silueta del avion tumbada a la altura z, con el morro hacia el destino.
+        // Mide un 6% del lado del mapa y, al ser parte del espacio, se inclina con la vista
+        {
+            double dx = vuelo.GetFinalPosition().GetX() - vuelo.GetPosicionInicial().GetX();
+            double dy = vuelo.GetFinalPosition().GetY() - vuelo.GetPosicionInicial().GetY();
+            double giroAvion = Math.Atan2(dy, dx) + Math.PI / 2;
+            float escala = (float)(0.002 * Math.Max(maxX - minX, maxY - minY));
+            PointF[] local = silueta.GetPuntos(escala);
+            PointF[] pixeles = new PointF[local.Length];
+            int k = 0;
+            while (k < local.Length)
+            {
+                double px = x + local[k].X * Math.Cos(giroAvion) - local[k].Y * Math.Sin(giroAvion);
+                double py = y + local[k].X * Math.Sin(giroAvion) + local[k].Y * Math.Cos(giroAvion);
+                pixeles[k] = Punto(px, py, z);
+                k++;
+            }
+            return pixeles;
+        }
+
+        private void DibujarEnlaces(Graphics g)
+        // une con una linea roja cada pareja de vuelos que esta en conflicto
+        {
+            FlightPlanList vuelos = simulacion.GetVuelos();
+            Pen rojo = new Pen(Color.FromArgb(220, 220, 30, 30), 2);
+            int i = 0;
+            while (i < vuelos.Numero())
+            {
+                int j = i + 1;
+                while (j < vuelos.Numero())
+                {
+                    if (vuelos.GetFlightPlan(i).EstaEnConflicto(vuelos.GetFlightPlan(j),
+                        simulacion.GetDistanciaSeguridad(), simulacion.GetSeparacionVertical()))
+                    {
+                        FlightPlan a = vuelos.GetFlightPlan(i);
+                        FlightPlan b = vuelos.GetFlightPlan(j);
+                        g.DrawLine(rojo, Punto(a.GetCurrentPosition().GetX(), a.GetCurrentPosition().GetY(), Altura(a.GetNivel())),
+                            Punto(b.GetCurrentPosition().GetX(), b.GetCurrentPosition().GetY(), Altura(b.GetNivel())));
+                    }
+                    j++;
+                }
+                i++;
+            }
+            rojo.Dispose();
+        }
+
+        private void timerPulso_Tick(object sender, EventArgs e)
+        // hace avanzar el latido y repinta solo si hay algun vuelo en conflicto
+        {
+            fasePulso = fasePulso + 0.35;
+            if (enConflicto != null && Array.IndexOf(enConflicto, true) >= 0)
+            {
+                pbMapa.Invalidate();
+            }
         }
 
         private void ActualizarPantalla()
@@ -605,7 +696,7 @@ namespace SimulatorForms
         }
 
         private List<FlightPlan> VuelosEnPixel(int pixelX, int pixelY)
-        // devuelve los vuelos cuyo avion se dibuja a menos de 10 pixeles del punto clicado
+        // devuelve los vuelos cuyo avion se dibuja a menos de 14 pixeles del punto clicado
         {
             FlightPlanList vuelos = simulacion.GetVuelos();
             List<FlightPlan> encontrados = new List<FlightPlan>();
@@ -616,7 +707,7 @@ namespace SimulatorForms
                 PointF avion = Punto(vuelo.GetCurrentPosition().GetX(), vuelo.GetCurrentPosition().GetY(), Altura(vuelo.GetNivel()));
                 double dx = avion.X - pixelX;
                 double dy = avion.Y - pixelY;
-                if (Math.Sqrt(dx * dx + dy * dy) <= 10)
+                if (Math.Sqrt(dx * dx + dy * dy) <= 14)
                 {
                     encontrados.Add(vuelo);
                 }
@@ -697,6 +788,9 @@ namespace SimulatorForms
 
             if (clicados.Count > 0)
             {
+                seleccionado = clicados[0];
+                pbMapa.Invalidate();
+
                 // Paramos mientras se miran los datos, para que no se queden atrasados
                 bool estabaEnMarcha = timerSimulacion.Enabled;
                 timerSimulacion.Stop();
@@ -795,6 +889,7 @@ namespace SimulatorForms
         // al cerrar el formulario paramos el timer
         {
             timerSimulacion.Stop();
+            timerPulso.Stop();
         }
     }
 }
