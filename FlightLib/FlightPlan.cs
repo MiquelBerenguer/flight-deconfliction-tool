@@ -33,12 +33,6 @@ namespace FlightLib
             this.nivelInicial = nivel;
         }
 
-        public FlightPlan(string id, string empresa, double cpx, double cpy, double fpx, double fpy, double velocidad)
-        // crea un vuelo sin nivel en el fichero: se usa el nivel 300 (FL300)
-            : this(id, empresa, cpx, cpy, fpx, fpy, velocidad, 300)
-        {
-        }
-
         // Metodos
 
         public string GetId()

@@ -113,6 +113,11 @@ namespace SimulatorForms
                 MessageBox.Show("El nivel tiene que ser un número entero (por ejemplo 300).");
                 return;
             }
+            catch (OverflowException)
+            {
+                MessageBox.Show("El nivel es demasiado grande.");
+                return;
+            }
 
             // Un nivel negativo no tiene sentido: lo avisamos aqui para que el usuario lo corrija
             if (nivel < 0)
