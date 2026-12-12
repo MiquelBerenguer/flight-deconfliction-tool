@@ -15,18 +15,20 @@ namespace SimulatorForms
 
         public FormDistancia(Simulacion simulacion, int indice)
         // muestra la distancia actual entre el vuelo de la posicion "indice" y todos los demas.
-        // Si ya hay distancia de seguridad, marca en rojo los que estan mas cerca de lo permitido
+        // Si ya hay parametros, marca en rojo los que estan en conflicto (cerca en distancia y en nivel)
         {
             InitializeComponent();
 
             FlightPlanList vuelos = simulacion.GetVuelos();
             FlightPlan vuelo = vuelos.GetFlightPlan(indice);
             double seguridad = simulacion.GetDistanciaSeguridad();
+            int separacion = simulacion.GetSeparacionVertical();
 
             lblDistancia.Text = "Distancias desde el vuelo " + vuelo.GetId() + " a los demás vuelos.";
             if (simulacion.TieneParametros())
             {
-                lblDistancia.Text = lblDistancia.Text + "\nDistancia de seguridad: " + seguridad;
+                lblDistancia.Text = lblDistancia.Text + "\nDistancia de seguridad: " + seguridad +
+                    "\nSeparación vertical: " + separacion + " niveles";
             }
 
             dgvDistancias.ColumnCount = 3;
@@ -46,7 +48,7 @@ namespace SimulatorForms
                     if (simulacion.TieneParametros())
                     {
                         estado = "Correcto";
-                        if (distancia < seguridad)
+                        if (vuelo.EstaEnConflicto(otro, seguridad, separacion))
                         {
                             estado = "CONFLICTO";
                         }

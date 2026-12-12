@@ -16,19 +16,21 @@ namespace SimulatorForms
         // Constructores
 
         public FormCambios(FlightPlanList vuelos, CompaniaList companias)
-        // muestra una fila por cada vuelo al que se le ha cambiado la velocidad
+        // muestra una fila por cada vuelo al que se le ha cambiado la velocidad o el nivel
         {
             InitializeComponent();
             this.vuelos = vuelos;
             this.companias = companias;
 
-            dgvCambios.ColumnCount = 6;
+            dgvCambios.ColumnCount = 8;
             dgvCambios.Columns[0].HeaderText = "Vuelo";
             dgvCambios.Columns[1].HeaderText = "Compañía";
             dgvCambios.Columns[2].HeaderText = "Velocidad antes";
             dgvCambios.Columns[3].HeaderText = "Velocidad ahora";
-            dgvCambios.Columns[4].HeaderText = "Teléfono";
-            dgvCambios.Columns[5].HeaderText = "Email";
+            dgvCambios.Columns[4].HeaderText = "Nivel antes";
+            dgvCambios.Columns[5].HeaderText = "Nivel ahora";
+            dgvCambios.Columns[6].HeaderText = "Teléfono";
+            dgvCambios.Columns[7].HeaderText = "Email";
 
             List<FlightPlan> cambiados = vuelos.VuelosConCambios();
             foreach (FlightPlan vuelo in cambiados)
@@ -38,12 +40,12 @@ namespace SimulatorForms
 
             if (cambiados.Count == 0)
             {
-                lblResumen.Text = "No se ha cambiado ninguna velocidad desde que se cargó el fichero de vuelos.";
+                lblResumen.Text = "No se ha cambiado ninguna velocidad ni nivel desde que se cargó el fichero de vuelos.";
                 btnGuardar.Enabled = false;
             }
             else
             {
-                lblResumen.Text = "Vuelos con la velocidad cambiada: " + cambiados.Count +
+                lblResumen.Text = "Vuelos con cambios: " + cambiados.Count +
                     ". Guarda el informe para avisar a las compañías.";
             }
         }
@@ -51,7 +53,7 @@ namespace SimulatorForms
         // Metodos
 
         private void AgregarFila(FlightPlan vuelo)
-        // pone en una fila nueva el cambio de velocidad del vuelo y el contacto de su compañia
+        // pone en una fila nueva los cambios de velocidad y nivel del vuelo y el contacto de su compañia
         {
             string telefono = "(no registrada)";
             string email = "(no registrada)";
@@ -62,7 +64,8 @@ namespace SimulatorForms
                 email = compania.GetEmail();
             }
             dgvCambios.Rows.Add(vuelo.GetId(), vuelo.GetEmpresa(), vuelo.GetVelocidadInicial().ToString("F2"),
-                vuelo.GetVelocidad().ToString("F2"), telefono, email);
+                vuelo.GetVelocidad().ToString("F2"), "FL" + vuelo.GetNivelInicial(), "FL" + vuelo.GetNivel(),
+                telefono, email);
         }
 
         private void btnGuardar_Click(object sender, EventArgs e)
