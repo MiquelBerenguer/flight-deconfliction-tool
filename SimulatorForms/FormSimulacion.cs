@@ -280,7 +280,7 @@ namespace SimulatorForms
 
         private PointF[] PuntosAvion(FlightPlan vuelo, double x, double y, double z)
         // devuelve los pixeles de la silueta del avion tumbada a la altura z, con el morro hacia el destino.
-        // Mide un 6% del lado del mapa y, al ser parte del espacio, se inclina con la vista
+        // Su tamaño es proporcional al lado del mapa y, al ser parte del espacio, se inclina con la vista
         {
             double dx = vuelo.GetFinalPosition().GetX() - vuelo.GetPosicionInicial().GetX();
             double dy = vuelo.GetFinalPosition().GetY() - vuelo.GetPosicionInicial().GetY();
@@ -735,9 +735,12 @@ namespace SimulatorForms
                 {
                     // Hasta moverse 3 pixeles desde el principio se considera un clic y no un arrastre
                     hanArrastrado = hanArrastrado || Math.Abs(dx) + Math.Abs(dy) > 3;
-                    proyeccion.Girar(dx * 0.01, dy * 0.01);
-                    ultimoPunto = e.Location;
-                    pbMapa.Invalidate();
+                    if (hanArrastrado)
+                    {
+                        proyeccion.Girar(dx * 0.01, dy * 0.01);
+                        ultimoPunto = e.Location;
+                        pbMapa.Invalidate();
+                    }
                 }
             }
         }
@@ -763,9 +766,12 @@ namespace SimulatorForms
         }
 
         private void pbMapa_MouseEnter(object sender, EventArgs e)
-        // da el foco al mapa para que reciba la rueda del raton
+        // da el foco al mapa para que reciba la rueda del raton, solo si no se esta editando otra cosa
         {
-            pbMapa.Focus();
+            if (ActiveControl == null || ActiveControl is Button)
+            {
+                pbMapa.Focus();
+            }
         }
 
         private void btnVistaSuperior_Click(object sender, EventArgs e)
