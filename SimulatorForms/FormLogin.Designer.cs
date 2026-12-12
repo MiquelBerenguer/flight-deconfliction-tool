@@ -1,4 +1,4 @@
-namespace SimulatorForms
+﻿namespace SimulatorForms
 {
     partial class FormLogin
     {
@@ -178,14 +178,14 @@ namespace SimulatorForms
             this.Controls.Add(this.txtUsuario);
             this.Controls.Add(this.lblUsuario);
             this.Controls.Add(this.lblTitulo);
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
-            this.MaximizeBox = false;
+            this.MinimumSize = new System.Drawing.Size(536, 639);
             this.Name = "FormLogin";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Deconflicting Tool";
             this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.FormLogin_FormClosed);
             this.Load += new System.EventHandler(this.FormLogin_Load);
             this.Paint += new System.Windows.Forms.PaintEventHandler(this.FormLogin_Paint);
+            this.Resize += new System.EventHandler(this.FormLogin_Resize);
             this.ResumeLayout(false);
             this.PerformLayout();
 

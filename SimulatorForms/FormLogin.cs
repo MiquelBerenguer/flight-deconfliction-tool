@@ -30,6 +30,8 @@ namespace SimulatorForms
         int sacudida; // ciclos de la sacudida de la tarjeta (0 = parada)
         int desplazado; // pixeles que estan movidos ahora los controles por la sacudida
         int[] pasosSacudida; // desplazamientos pequeños de la sacudida, uno cada dos ciclos
+        int margenX; // pixeles que se han movido la tarjeta y sus controles para quedar centrados
+        int margenY;
 
         // Constructores
 
@@ -62,8 +64,9 @@ namespace SimulatorForms
         { return usuario; }
 
         private void FormLogin_Load(object sender, EventArgs e)
-        // al abrir el formulario abre la base de datos, que esta junto al programa
+        // al abrir el formulario centra la tarjeta y abre la base de datos, que esta junto al programa
         {
+            FormLogin_Resize(sender, e);
             if (!gestion.Iniciar(baseDatos))
             {
                 MessageBox.Show("No se encuentra la base de datos:\n" + baseDatos +
@@ -90,14 +93,51 @@ namespace SimulatorForms
             }
             lblRepetir.Visible = registrando;
             txtRepetir.Visible = registrando;
-            lblMensaje.Top = 316 + desplazamiento;
-            btnEntrar.Top = 346 + desplazamiento;
-            lnkModo.Top = 400 + desplazamiento;
-            lblDemo.Top = 436 + desplazamiento;
+            lblMensaje.Top = 316 + desplazamiento + margenY;
+            btnEntrar.Top = 346 + desplazamiento + margenY;
+            lnkModo.Top = 400 + desplazamiento + margenY;
+            lblDemo.Top = 436 + desplazamiento + margenY;
             lnkModo.Text = texto;
             lnkModo.LinkArea = new LinkArea(texto.IndexOf(palabra), palabra.Length);
-            tarjeta = new Rectangle(80 + desplazado, 60, 360, 420 + desplazamiento);
+            tarjeta = new Rectangle(80 + desplazado + margenX, 60 + margenY, 360, 420 + desplazamiento);
             Invalidate();
+        }
+
+        private void FormLogin_Resize(object sender, EventArgs e)
+        // al cambiar el tamaño de la ventana vuelve a centrar la tarjeta y sus controles
+        {
+            int nuevoX = (ClientSize.Width - 360) / 2 - 80;
+            int nuevoY = (ClientSize.Height - tarjeta.Height) / 2 - 60;
+            if (nuevoX < 0) { nuevoX = 0; }
+            if (nuevoY < 0) { nuevoY = 0; }
+            foreach (Control c in this.Controls)
+            {
+                c.Left += nuevoX - margenX;
+                c.Top += nuevoY - margenY;
+            }
+            tarjeta.X += nuevoX - margenX;
+            tarjeta.Y += nuevoY - margenY;
+            margenX = nuevoX;
+            margenY = nuevoY;
+            Invalidate();
+        }
+
+        private void ApartarDeTarjeta()
+        // si el avion esta sobre la tarjeta (o muy cerca) lo saca por el borde mas cercano
+        {
+            Rectangle prohibida = Rectangle.Inflate(tarjeta, 30, 30);
+            if (prohibida.Contains((int)avionX, (int)avionY))
+            {
+                float izquierda = avionX - prohibida.Left;
+                float derecha = prohibida.Right - avionX;
+                float arriba = avionY - prohibida.Top;
+                float abajo = prohibida.Bottom - avionY;
+                float menor = Math.Min(Math.Min(izquierda, derecha), Math.Min(arriba, abajo));
+                if (menor == izquierda) { avionX = prohibida.Left; }
+                else if (menor == derecha) { avionX = prohibida.Right; }
+                else if (menor == arriba) { avionY = prohibida.Top; }
+                else { avionY = prohibida.Bottom; }
+            }
         }
 
         private void reloj_Tick(object sender, EventArgs e)
@@ -148,6 +188,7 @@ namespace SimulatorForms
                 if (avionY < 0) { avionY = 0; }
                 if (avionX > ClientSize.Width) { avionX = ClientSize.Width; }
                 if (avionY > ClientSize.Height) { avionY = ClientSize.Height; }
+                ApartarDeTarjeta();
             }
 
             ActualizarEstela();
