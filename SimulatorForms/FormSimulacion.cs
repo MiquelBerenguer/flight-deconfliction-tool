@@ -36,6 +36,12 @@ namespace SimulatorForms
         bool hanArrastrado; // si el raton se ha movido de verdad mientras estaba pulsado
         Point ultimoPunto; // ultima posicion del raton mientras se arrastra
 
+        BarraAcciones barra; // barra flotante de acciones, dibujada abajo sobre la vista 3D
+        TarjetaVuelo tarjeta; // tarjeta con los datos del vuelo seleccionado, dibujada sobre la vista 3D
+        bool tarjetaAbierta; // si la tarjeta del vuelo seleccionado esta a la vista
+        string textoVelocidad; // como se escribio la velocidad al abrir la tarjeta
+        string textoNivel; // como se escribio el nivel al abrir la tarjeta
+        TirasVuelos tiras; // tiras de vuelos e insignia de conflictos dibujadas sobre la vista 3D
         DibujoAvion silueta; // la silueta de avion que se dibuja en cada vuelo (la misma que la del login)
         FlightPlan seleccionado; // vuelo seleccionado con el clic (null si ninguno)
         Timer timerPulso; // hace latir el halo rojo de los vuelos en conflicto
@@ -47,7 +53,7 @@ namespace SimulatorForms
         // Constructores
 
         public FormSimulacion(Simulacion simulacion, CompaniaList companias)
-        // prepara el mapa y la tabla de velocidades para los vuelos de la simulacion
+        // prepara el mapa 3D con la barra de acciones y la tarjeta de datos para los vuelos de la simulacion
         {
             InitializeComponent();
             this.simulacion = simulacion;
@@ -57,6 +63,10 @@ namespace SimulatorForms
             this.margen = 30;
             this.proyeccion = new Proyeccion3D();
             this.silueta = new DibujoAvion();
+            this.tiras = new TirasVuelos();
+            this.barra = new BarraAcciones();
+            this.tarjeta = new TarjetaVuelo();
+            this.tarjetaAbierta = false;
             this.seleccionado = null;
             this.fasePulso = 0;
             this.timerPulso = new Timer();
@@ -70,26 +80,6 @@ namespace SimulatorForms
                 Pens.Teal, Pens.Brown, Pens.DeepPink, Pens.Olive };
 
             CalcularEscala();
-
-            // Tabla de velocidades: el vuelo, la compañia y el nivel no se pueden tocar, la velocidad si
-            dgvVelocidades.ColumnCount = 4;
-            dgvVelocidades.Columns[0].HeaderText = "Vuelo";
-            dgvVelocidades.Columns[0].ReadOnly = true;
-            dgvVelocidades.Columns[1].HeaderText = "Compañía";
-            dgvVelocidades.Columns[1].ReadOnly = true;
-            dgvVelocidades.Columns[2].HeaderText = "Velocidad";
-            dgvVelocidades.Columns[3].HeaderText = "Nivel";
-            dgvVelocidades.Columns[3].ReadOnly = true;
-
-            // Una fila por vuelo, en el mismo orden que la lista
-            FlightPlanList vuelos = simulacion.GetVuelos();
-            int i = 0;
-            while (i < vuelos.Numero())
-            {
-                dgvVelocidades.Rows.Add(vuelos.GetFlightPlan(i).GetId(), vuelos.GetFlightPlan(i).GetEmpresa(), "", "");
-                i++;
-            }
-            ActualizarTablaVelocidades();
             ActualizarPantalla();
         }
 
@@ -208,6 +198,17 @@ namespace SimulatorForms
                 DibujarVuelo(e.Graphics, vuelos.GetFlightPlan(i), i);
                 i++;
             }
+
+            // Tiras e insignia encima del 3D, con transparencia
+            tiras.Dibujar(e.Graphics, pbMapa.ClientSize.Width, pbMapa.ClientSize.Height, vuelos, enConflicto, seleccionado,
+                simulacion.GetDistanciaSeguridad(), simulacion.GetSeparacionVertical(), simulacion.GetTiempoTranscurrido());
+
+            // Tarjeta del vuelo seleccionado y barra de acciones, tambien encima del 3D
+            if (tarjetaAbierta)
+            {
+                tarjeta.Dibujar(e.Graphics, pbMapa.ClientSize.Width, seleccionado, companias.BuscarCompania(seleccionado.GetEmpresa()));
+            }
+            barra.Dibujar(e.Graphics, pbMapa.ClientSize.Width, pbMapa.ClientSize.Height, timerSimulacion.Enabled, simulacion.HaTerminado());
         }
 
         private void DibujarVuelo(Graphics g, FlightPlan vuelo, int i)
@@ -336,46 +337,18 @@ namespace SimulatorForms
         }
 
         private void ActualizarPantalla()
-        // vuelve a dibujar el mapa, muestra el tiempo y la alarma si hay conflicto
+        // vuelve a dibujar el mapa y hace sonar la alarma cuando empieza un conflicto
         {
             enConflicto = simulacion.VuelosEnConflicto();
             PrepararVista();
 
-            // Texto de la alarma con los vuelos que estan en conflicto
-            FlightPlanList vuelos = simulacion.GetVuelos();
-            string vuelosEnConflicto = "";
-            int i = 0;
-            while (i < enConflicto.Length)
+            // Pitamos solo en el momento en que empieza el conflicto
+            bool hayConflicto = Array.IndexOf(enConflicto, true) >= 0;
+            if (hayConflicto && !habiaConflicto)
             {
-                if (enConflicto[i])
-                {
-                    vuelosEnConflicto = vuelosEnConflicto + " " + vuelos.GetFlightPlan(i).GetId();
-                }
-                i++;
+                SystemSounds.Exclamation.Play();
             }
-
-            if (vuelosEnConflicto != "")
-            {
-                lblConflicto.Text = "¡ALARMA! Conflicto entre:" + vuelosEnConflicto;
-                lblConflicto.Visible = true;
-                if (!habiaConflicto)
-                {
-                    // Pitamos solo en el momento en que empieza el conflicto
-                    SystemSounds.Exclamation.Play();
-                }
-                habiaConflicto = true;
-            }
-            else
-            {
-                lblConflicto.Visible = false;
-                habiaConflicto = false;
-            }
-
-            lblTiempo.Text = "Tiempo: " + simulacion.GetTiempoTranscurrido().ToString("F1") + " min";
-
-            bool terminado = simulacion.HaTerminado();
-            btnPaso.Enabled = !terminado;
-            btnIniciar.Enabled = !terminado;
+            habiaConflicto = hayConflicto;
 
             // Invalidate pide a Windows Forms que vuelva a dibujar el mapa
             pbMapa.Invalidate();
@@ -497,7 +470,7 @@ namespace SimulatorForms
                     if (respuesta == DialogResult.Yes)
                     {
                         simulacion.CambiarVelocidades(propuesta);
-                        ActualizarTablaVelocidades();
+                        CargarTarjeta();
                         ActualizarPantalla();
 
                         DialogResult verInforme = MessageBox.Show("Velocidades cambiadas. Ya no se anticipa ningún conflicto.\n\n" +
@@ -629,7 +602,7 @@ namespace SimulatorForms
                     i++;
                 }
 
-                ActualizarTablaVelocidades();
+                CargarTarjeta();
                 conflictosComprobados = false;
                 ActualizarPantalla();
 
@@ -642,67 +615,10 @@ namespace SimulatorForms
             }
         }
 
-        private void ActualizarTablaVelocidades()
-        // pone en la tabla la velocidad y el nivel que tiene ahora cada vuelo.
-        // No se llama en cada tick del timer, si no borraria lo que el usuario esta escribiendo
-        {
-            FlightPlanList vuelos = simulacion.GetVuelos();
-            int i = 0;
-            while (i < vuelos.Numero())
-            {
-                dgvVelocidades.Rows[i].Cells[2].Value = vuelos.GetFlightPlan(i).GetVelocidad().ToString("F2");
-                dgvVelocidades.Rows[i].Cells[3].Value = "FL" + vuelos.GetFlightPlan(i).GetNivel();
-                i++;
-            }
-        }
-
-        private double LeerVelocidadTabla(int fila)
-        // lee la velocidad de una fila de la tabla. Si el usuario no la ha tocado, devolvemos
-        // la velocidad exacta del vuelo (en la tabla sale redondeada a 2 decimales)
-        {
-            FlightPlan vuelo = simulacion.GetVuelos().GetFlightPlan(fila);
-            string texto = Convert.ToString(dgvVelocidades.Rows[fila].Cells[2].Value);
-
-            if (texto == vuelo.GetVelocidad().ToString("F2"))
-            {
-                return vuelo.GetVelocidad();
-            }
-            else
-            {
-                return Convert.ToDouble(texto);
-            }
-        }
-
-        private void btnAplicar_Click(object sender, EventArgs e)
-        // cambia las velocidades por las de la tabla y vuelve a empezar desde el principio
-        {
-            timerSimulacion.Stop();
-
-            // Si el usuario esta escribiendo en una celda, guardamos lo que ha escrito
-            dgvVelocidades.EndEdit();
-
-            try
-            {
-                double[] nuevas = new double[dgvVelocidades.Rows.Count];
-                int i = 0;
-                while (i < nuevas.Length)
-                {
-                    nuevas[i] = LeerVelocidadTabla(i);
-                    i++;
-                }
-                AplicarCambios(nuevas, NivelesActuales());
-            }
-            catch (FormatException)
-            {
-                MessageBox.Show("Revisa las velocidades: tienen que ser números (los decimales con punto, por ejemplo 250.5).");
-                ActualizarTablaVelocidades();
-            }
-        }
-
         private void AplicarCambios(double[] nuevas, int[] nuevosNiveles)
         // cambia las velocidades y los niveles, vuelve a empezar desde el principio, avisa al usuario
         // y, cuando cierra el mensaje, arranca la simulacion igual que el boton Iniciar.
-        // Lo usan la tabla (btnAplicar) y el clic en un avion
+        // Lo usa el boton Aplicar de la tarjeta
         {
             double[] antes = VelocidadesActuales();
             int[] nivelesAntes = NivelesActuales();
@@ -711,12 +627,12 @@ namespace SimulatorForms
             if (!simulacion.CambiarVelocidades(nuevas))
             {
                 MessageBox.Show("Las velocidades tienen que ser mayores que 0.");
-                ActualizarTablaVelocidades();
+                CargarTarjeta();
             }
             else
             {
                 // CambiarVelocidades ya ha devuelto los vuelos al principio.
-                // Los niveles ya los ha validado FormInfoVuelo (0 o mayor)
+                // Los niveles ya los ha validado la tarjeta (0 o mayor)
                 int i = 0;
                 while (i < nuevosNiveles.Length)
                 {
@@ -724,7 +640,7 @@ namespace SimulatorForms
                     i++;
                 }
 
-                ActualizarTablaVelocidades();
+                CargarTarjeta();
                 conflictosComprobados = false;
                 ActualizarPantalla();
 
@@ -772,7 +688,9 @@ namespace SimulatorForms
         private void pbMapa_MouseDown(object sender, MouseEventArgs e)
         // empieza a arrastrar para girar la vista
         {
-            arrastrando = true;
+            // Si se pulsa la barra, una tira o la tarjeta, no se empieza a girar la vista
+            arrastrando = !barra.EnBarra(e.X, e.Y) && !EnTarjeta(e.X, e.Y) &&
+                tiras.VueloEnPunto(e.X, e.Y, simulacion.GetVuelos().Numero(), pbMapa.ClientSize.Height) < 0;
             hanArrastrado = false;
             ultimoPunto = e.Location;
         }
@@ -834,55 +752,228 @@ namespace SimulatorForms
             pbMapa.Invalidate();
         }
 
-        private void pbMapa_MouseClick(object sender, MouseEventArgs e)
-        // si se clica en un avion, abre sus datos y deja cambiar su velocidad.
-        // Si hay varios aviones en el punto clicado, se abren uno detras de otro
+        private bool EnTarjeta(int x, int y)
+        // devuelve true si la tarjeta esta a la vista y el pixel (x, y) cae dentro
         {
-            // Si se ha arrastrado para girar, no es un clic sobre un avion
+            return tarjetaAbierta && tarjeta.GetArea(pbMapa.ClientSize.Width).Contains(x, y);
+        }
+
+        private void PosicionarTarjeta()
+        // coloca las cajas de velocidad y nivel y el boton Aplicar dentro de la tarjeta
+        {
+            Rectangle area = tarjeta.GetArea(pbMapa.ClientSize.Width);
+            txtVelocidad.Location = new Point(area.X + 16, area.Y + 132);
+            txtNivel.Location = new Point(area.X + 16, area.Y + 186);
+            btnAplicarTarjeta.Location = new Point(area.X + 16, area.Y + 230);
+        }
+
+        private void CargarTarjeta()
+        // pone en las cajas la velocidad y el nivel actuales del vuelo seleccionado (no hace nada si no hay tarjeta)
+        {
+            if (!tarjetaAbierta)
+            {
+                return;
+            }
+            textoVelocidad = seleccionado.GetVelocidad().ToString("F2");
+            textoNivel = seleccionado.GetNivel().ToString();
+            txtVelocidad.Text = textoVelocidad;
+            txtNivel.Text = textoNivel;
+            PosicionarTarjeta();
+            txtVelocidad.Visible = true;
+            txtNivel.Visible = true;
+            btnAplicarTarjeta.Visible = true;
+        }
+
+        private void Seleccionar(FlightPlan vuelo)
+        // selecciona un vuelo y abre su tarjeta de datos
+        {
+            seleccionado = vuelo;
+            tarjetaAbierta = true;
+            CargarTarjeta();
+            pbMapa.Invalidate();
+        }
+
+        private void CerrarTarjeta()
+        // cierra la tarjeta y deja de tener seleccionado el vuelo
+        {
+            tarjetaAbierta = false;
+            seleccionado = null;
+            txtVelocidad.Visible = false;
+            txtNivel.Visible = false;
+            btnAplicarTarjeta.Visible = false;
+            pbMapa.Invalidate();
+        }
+
+        private void pbMapa_Resize(object sender, EventArgs e)
+        // al cambiar el tamaño de la ventana, reajusta la vista 3D y la tarjeta
+        {
+            if (simulacion == null)
+            {
+                return;
+            }
+            PrepararVista();
+            PosicionarTarjeta();
+            pbMapa.Invalidate();
+        }
+
+        private void PulsarBoton(int boton)
+        // ejecuta la accion del boton de la barra: 0 Paso, 1 Deshacer, 2 Auto/Detener, 3 Reiniciar, 4 Anticipar,
+        // 5 Resolver, 6 Informe, 7 Distancias, 8 Guardar, 9 Vista superior, 10 Inicio
+        {
+            if (boton == 0)
+            {
+                btnPaso_Click(this, EventArgs.Empty);
+            }
+            else if (boton == 1)
+            {
+                btnDeshacer_Click(this, EventArgs.Empty);
+            }
+            else if (boton == 2)
+            {
+                if (timerSimulacion.Enabled)
+                {
+                    btnDetener_Click(this, EventArgs.Empty);
+                }
+                else
+                {
+                    btnIniciar_Click(this, EventArgs.Empty);
+                }
+            }
+            else if (boton == 3)
+            {
+                btnReiniciar_Click(this, EventArgs.Empty);
+            }
+            else if (boton == 4)
+            {
+                btnComprobar_Click(this, EventArgs.Empty);
+            }
+            else if (boton == 5)
+            {
+                btnResolver_Click(this, EventArgs.Empty);
+            }
+            else if (boton == 6)
+            {
+                btnInforme_Click(this, EventArgs.Empty);
+            }
+            else if (boton == 7)
+            {
+                btnLista_Click(this, EventArgs.Empty);
+            }
+            else if (boton == 8)
+            {
+                btnGuardar_Click(this, EventArgs.Empty);
+            }
+            else if (boton == 9)
+            {
+                btnVistaSuperior_Click(this, EventArgs.Empty);
+            }
+            else
+            {
+                timerSimulacion.Stop();
+                this.Close();
+            }
+            pbMapa.Invalidate();
+        }
+
+        private void pbMapa_MouseClick(object sender, MouseEventArgs e)
+        // atiende un clic sobre la vista: un boton de la barra, la tarjeta, una tira o un avion.
+        // Clicar una tira o un avion selecciona el vuelo y abre su tarjeta
+        {
+            // Si se ha arrastrado para girar, no es un clic
             if (hanArrastrado)
             {
                 return;
             }
-            List<FlightPlan> clicados = VuelosEnPixel(e.X, e.Y);
 
+            int boton = barra.BotonEnPunto(e.X, e.Y);
+            if (boton >= 0)
+            {
+                PulsarBoton(boton);
+                return;
+            }
+            if (barra.EnBarra(e.X, e.Y))
+            {
+                return;
+            }
+            if (tarjetaAbierta && tarjeta.GetCerrar(pbMapa.ClientSize.Width).Contains(e.X, e.Y))
+            {
+                CerrarTarjeta();
+                return;
+            }
+            if (EnTarjeta(e.X, e.Y))
+            {
+                return;
+            }
+
+            int tira = tiras.VueloEnPunto(e.X, e.Y, simulacion.GetVuelos().Numero(), pbMapa.ClientSize.Height);
+            if (tira >= 0)
+            {
+                Seleccionar(simulacion.GetVuelos().GetFlightPlan(tira));
+                return;
+            }
+            List<FlightPlan> clicados = VuelosEnPixel(e.X, e.Y);
             if (clicados.Count > 0)
             {
-                seleccionado = clicados[0];
-                pbMapa.Invalidate();
+                Seleccionar(clicados[0]);
+            }
+        }
 
-                // Paramos mientras se miran los datos, para que no se queden atrasados
-                bool estabaEnMarcha = timerSimulacion.Enabled;
-                timerSimulacion.Stop();
+        private void btnAplicarTarjeta_Click(object sender, EventArgs e)
+        // valida la velocidad y el nivel escritos en la tarjeta y, si cambian, los aplica y vuelve a empezar desde el principio
+        {
+            double velocidad = seleccionado.GetVelocidad();
+            int nivel = seleccionado.GetNivel();
 
-                // Primero recogemos lo que escriba en cada ventana y al final lo aplicamos una sola vez
-                double[] nuevas = VelocidadesActuales();
-                int[] nuevosNiveles = NivelesActuales();
-                bool cambiada = false;
-                foreach (FlightPlan vuelo in clicados)
+            try
+            {
+                if (txtVelocidad.Text != textoVelocidad)
                 {
-                    FormInfoVuelo formInfo = new FormInfoVuelo(vuelo, companias.BuscarCompania(vuelo.GetEmpresa()));
-                    if (formInfo.ShowDialog() == DialogResult.OK)
-                    {
-                        int indice = IndiceDe(vuelo);
-                        nuevas[indice] = formInfo.GetVelocidad();
-                        nuevosNiveles[indice] = formInfo.GetNivel();
-                        if (formInfo.GetVelocidad() != vuelo.GetVelocidad() || formInfo.GetNivel() != vuelo.GetNivel())
-                        {
-                            cambiada = true;
-                        }
-                    }
-                }
-
-                if (cambiada)
-                {
-                    AplicarCambios(nuevas, nuevosNiveles);
-                }
-                else if (estabaEnMarcha)
-                {
-                    // Solo ha mirado los datos: seguimos donde estabamos
-                    timerSimulacion.Start();
+                    // Que sea mayor que 0 lo comprueba Simulacion al cambiarla
+                    velocidad = Convert.ToDouble(txtVelocidad.Text);
                 }
             }
+            catch (FormatException)
+            {
+                MessageBox.Show("La velocidad tiene que ser un número (los decimales con punto, por ejemplo 250.5).");
+                return;
+            }
+
+            try
+            {
+                if (txtNivel.Text != textoNivel)
+                {
+                    nivel = Convert.ToInt32(txtNivel.Text);
+                }
+            }
+            catch (FormatException)
+            {
+                MessageBox.Show("El nivel tiene que ser un número entero (por ejemplo 300).");
+                return;
+            }
+            catch (OverflowException)
+            {
+                MessageBox.Show("El nivel es demasiado grande.");
+                return;
+            }
+
+            if (nivel < 0)
+            {
+                MessageBox.Show("El nivel tiene que ser 0 o mayor.");
+                return;
+            }
+            if (velocidad == seleccionado.GetVelocidad() && nivel == seleccionado.GetNivel())
+            {
+                return;
+            }
+
+            // Cambiamos solo este vuelo; los demas se quedan como estan
+            timerSimulacion.Stop();
+            double[] nuevas = VelocidadesActuales();
+            int[] nuevosNiveles = NivelesActuales();
+            int indice = IndiceDe(seleccionado);
+            nuevas[indice] = velocidad;
+            nuevosNiveles[indice] = nivel;
+            AplicarCambios(nuevas, nuevosNiveles);
         }
 
         private void btnLista_Click(object sender, EventArgs e)
