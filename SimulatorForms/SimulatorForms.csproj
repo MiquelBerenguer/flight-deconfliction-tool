@@ -80,12 +80,6 @@
     <Compile Include="FormLogin.Designer.cs">
       <DependentUpon>FormLogin.cs</DependentUpon>
     </Compile>
-    <Compile Include="FormParametros.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormParametros.Designer.cs">
-      <DependentUpon>FormParametros.cs</DependentUpon>
-    </Compile>
     <Compile Include="FormPrincipal.cs">
       <SubType>Form</SubType>
     </Compile>

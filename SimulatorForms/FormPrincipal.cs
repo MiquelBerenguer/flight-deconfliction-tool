@@ -30,6 +30,7 @@ namespace SimulatorForms
             lblControlador.Text = "Controlador: " + usuario + " ▾";
             ConfigurarTabla();
             ConfigurarTablaCompanias();
+            ConfigurarPestanaParametros();
             MostrarPestana(pnlVuelos, btnPestanaVuelos);
 
             companias = new GestionCompanias();
@@ -60,13 +61,52 @@ namespace SimulatorForms
         private void ConfigurarTabla()
         // pone los titulos de las columnas de la tabla de vuelos
         {
-            dgvVuelos.ColumnCount = 6;
+            dgvVuelos.ColumnCount = 7;
             dgvVuelos.Columns[0].HeaderText = "Vuelo";
             dgvVuelos.Columns[1].HeaderText = "Compañía";
             dgvVuelos.Columns[2].HeaderText = "Teléfono";
             dgvVuelos.Columns[3].HeaderText = "Email";
-            dgvVuelos.Columns[4].HeaderText = "Velocidad";
-            dgvVuelos.Columns[5].HeaderText = "Conflicto";
+            dgvVuelos.Columns[4].HeaderText = "Nivel";
+            dgvVuelos.Columns[5].HeaderText = "Velocidad";
+            dgvVuelos.Columns[6].HeaderText = "Conflicto";
+        }
+
+        private void ConfigurarPestanaParametros()
+        // pone en los campos los parametros ya guardados; la separacion vertical siempre tiene valor (por defecto 10)
+        {
+            if (simulacion.TieneParametros())
+            {
+                txtDistancia.Text = simulacion.GetDistanciaSeguridad().ToString();
+                txtCiclo.Text = simulacion.GetTiempoCiclo().ToString();
+            }
+            txtSeparacion.Text = simulacion.GetSeparacionVertical().ToString();
+        }
+
+        private bool LeerParametros(out double distancia, out double ciclo, out int separacion)
+        // lee los tres campos y pone en rojo debajo de cada uno el error si no es valido; devuelve true si todos lo son
+        {
+            lblErrDistancia.Text = "";
+            lblErrSeparacion.Text = "";
+            lblErrCiclo.Text = "";
+            lblGuardado.Visible = false;
+
+            bool correcto = true;
+            if (!double.TryParse(txtDistancia.Text, out distancia) || distancia <= 0)
+            {
+                lblErrDistancia.Text = "Escribe un número mayor que 0 (decimales con punto, por ejemplo 0.5).";
+                correcto = false;
+            }
+            if (!int.TryParse(txtSeparacion.Text, out separacion) || separacion <= 0)
+            {
+                lblErrSeparacion.Text = "Escribe un número entero mayor que 0 (por ejemplo 10).";
+                correcto = false;
+            }
+            if (!double.TryParse(txtCiclo.Text, out ciclo) || ciclo <= 0)
+            {
+                lblErrCiclo.Text = "Escribe un número mayor que 0 (decimales con punto, por ejemplo 0.5).";
+                correcto = false;
+            }
+            return correcto;
         }
 
         private void ConfigurarTablaCompanias()
@@ -200,7 +240,7 @@ namespace SimulatorForms
             }
             else if (!hayParametros)
             {
-                lblAviso.Text = "Falta introducir los parámetros (menú Simulación > Parámetros).";
+                lblAviso.Text = "Falta introducir los parámetros (pestaña Parámetros).";
             }
             else
             {
@@ -262,8 +302,8 @@ namespace SimulatorForms
             }
 
             int fila = dgvVuelos.Rows.Add(vuelo.GetId(), empresa, telefono, email,
-                vuelo.GetVelocidad().ToString("F2"), conflicto);
-            dgvVuelos.Rows[fila].Cells[5].Style.ForeColor = colorConflicto;
+                "FL" + vuelo.GetNivel(), vuelo.GetVelocidad().ToString("F2"), conflicto);
+            dgvVuelos.Rows[fila].Cells[6].Style.ForeColor = colorConflicto;
             if (compania == null)
             {
                 dgvVuelos.Rows[fila].Cells[1].Style.ForeColor = Color.FromArgb(200, 120, 0);
@@ -284,9 +324,23 @@ namespace SimulatorForms
         }
 
         private void btnPestanaParametros_Click(object sender, EventArgs e)
-        // muestra la pestaña de parametros (de momento solo un texto)
+        // muestra la pestaña de parametros
         {
             MostrarPestana(pnlParametros, btnPestanaParametros);
+        }
+
+        private void btnGuardarParametros_Click(object sender, EventArgs e)
+        // guarda los parametros si son correctos y refresca la pestaña de vuelos (conflictos y boton de simular)
+        {
+            double distancia;
+            double ciclo;
+            int separacion;
+            if (LeerParametros(out distancia, out ciclo, out separacion))
+            {
+                simulacion.SetParametros(distancia, ciclo, separacion);
+                ActualizarEstado();
+                lblGuardado.Visible = true;
+            }
         }
 
         private void btnCargar_Click(object sender, EventArgs e)
@@ -389,11 +443,9 @@ namespace SimulatorForms
         }
 
         private void parametrosToolStripMenuItem_Click(object sender, EventArgs e)
-        // abre el formulario para introducir la distancia de seguridad y el tiempo de ciclo
+        // muestra la pestaña de parametros, igual que el boton de la pestaña
         {
-            FormParametros formParametros = new FormParametros(simulacion);
-            formParametros.ShowDialog();
-            ActualizarEstado();
+            MostrarPestana(pnlParametros, btnPestanaParametros);
         }
 
         private void listaVuelosToolStripMenuItem_Click(object sender, EventArgs e)
@@ -419,7 +471,7 @@ namespace SimulatorForms
             }
             else if (!simulacion.TieneParametros())
             {
-                MessageBox.Show("Primero tienes que introducir la distancia de seguridad y el tiempo de ciclo (menú Simulación > Parámetros).");
+                MessageBox.Show("Primero tienes que introducir la distancia de seguridad, la separación vertical y el tiempo de ciclo (pestaña Parámetros).");
             }
             else
             {
