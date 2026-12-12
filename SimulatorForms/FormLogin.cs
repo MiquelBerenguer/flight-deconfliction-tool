@@ -22,6 +22,12 @@ namespace SimulatorForms
         bool registrando; // true si la tarjeta esta en modo registrarse
         Rectangle tarjeta; // posicion y tamaño de la tarjeta blanca
         Color rojo = Color.FromArgb(200, 40, 40); // color de los errores
+        DibujoAvion avion; // silueta del avion mascota
+        Timer reloj; // mueve el avion cada pocos milisegundos
+        float avionX; // posicion del avion en el formulario
+        float avionY;
+        double rumbo; // direccion del morro en radianes
+        float[,] brillo; // brillo (0 a 1) de cada punto del fondo, para la estela
 
         // Constructores
 
@@ -33,6 +39,15 @@ namespace SimulatorForms
             AjustarModo();
             this.baseDatos = baseDatos;
             gestion = new GestionUsuarios();
+            avion = new DibujoAvion();
+            avionX = 60;
+            avionY = 60;
+            rumbo = 0.5;
+            brillo = new float[Screen.PrimaryScreen.Bounds.Width / 24 + 2, Screen.PrimaryScreen.Bounds.Height / 24 + 2];
+            reloj = new Timer();
+            reloj.Interval = 20;
+            reloj.Tick += new EventHandler(reloj_Tick);
+            reloj.Start();
         }
 
         // Metodos
@@ -80,6 +95,64 @@ namespace SimulatorForms
             Invalidate();
         }
 
+        private void reloj_Tick(object sender, EventArgs e)
+        // cada 20 ms el avion gira y avanza hacia el raton y los puntos que pasa se iluminan
+        {
+            Rectangle zona = new Rectangle((int)avionX - 30, (int)avionY - 30, 60, 60);
+            Point raton = PointToClient(Cursor.Position);
+            double dx = raton.X - avionX;
+            double dy = raton.Y - avionY;
+            double distancia = Math.Sqrt(dx * dx + dy * dy);
+
+            // gira suavemente hacia el raton por el camino mas corto
+            double dif = Math.Atan2(dy, dx) - rumbo;
+            while (dif > Math.PI) { dif -= 2 * Math.PI; }
+            while (dif < -Math.PI) { dif += 2 * Math.PI; }
+            double giro = dif * 0.15;
+            if (giro > 0.1) { giro = 0.1; }
+            if (giro < -0.1) { giro = -0.1; }
+            rumbo += giro;
+
+            // va mas rapido cuanto mas lejos esta; nunca se para, asi que si el raton no se mueve da vueltas
+            double velocidad = distancia * 0.07;
+            if (velocidad < 3) { velocidad = 3; }
+            if (velocidad > 10) { velocidad = 10; }
+            avionX += (float)(Math.Cos(rumbo) * velocidad);
+            avionY += (float)(Math.Sin(rumbo) * velocidad);
+
+            ActualizarEstela();
+            zona = Rectangle.Union(zona, new Rectangle((int)avionX - 30, (int)avionY - 30, 60, 60));
+            Invalidate(zona);
+        }
+
+        private void ActualizarEstela()
+        // ilumina los puntos cercanos al avion y apaga poco a poco los demas
+        {
+            for (int i = 0; i < brillo.GetLength(0); i++)
+            {
+                for (int j = 0; j < brillo.GetLength(1); j++)
+                {
+                    float antes = brillo[i, j];
+                    float px = 12 + 24 * i;
+                    float py = 12 + 24 * j;
+                    float d = (float)Math.Sqrt((px - avionX) * (px - avionX) + (py - avionY) * (py - avionY));
+                    if (d < 30)
+                    {
+                        brillo[i, j] = 1;
+                    }
+                    else if (antes > 0)
+                    {
+                        brillo[i, j] = antes - 0.025F;
+                        if (brillo[i, j] < 0) { brillo[i, j] = 0; }
+                    }
+                    if (antes > 0 || brillo[i, j] > 0)
+                    {
+                        Invalidate(new Rectangle((int)px - 5, (int)py - 5, 10, 10));
+                    }
+                }
+            }
+        }
+
         private void MostrarMensaje(string texto, Color color)
         // escribe una linea de color bajo las cajas (rojo error, verde correcto)
         {
@@ -101,17 +174,27 @@ namespace SimulatorForms
         }
 
         private void FormLogin_Paint(object sender, PaintEventArgs e)
-        // dibuja el fondo de puntos, la tarjeta blanca con sombra y el icono del avion
+        // dibuja el fondo de puntos con la estela, la tarjeta blanca con sombra, el icono y el avion mascota
         {
             Graphics g = e.Graphics;
             g.SmoothingMode = SmoothingMode.AntiAlias;
 
             SolidBrush punto = new SolidBrush(Color.FromArgb(214, 219, 227));
-            for (int x = 12; x < ClientSize.Width; x += 24)
+            for (int i = 0; 12 + 24 * i < ClientSize.Width && i < brillo.GetLength(0); i++)
             {
-                for (int y = 12; y < ClientSize.Height; y += 24)
+                for (int j = 0; 12 + 24 * j < ClientSize.Height && j < brillo.GetLength(1); j++)
                 {
+                    int x = 12 + 24 * i;
+                    int y = 12 + 24 * j;
                     g.FillEllipse(punto, x - 1, y - 1, 3, 3);
+                    if (brillo[i, j] > 0)
+                    {
+                        // punto azul que se desvanece segun su brillo
+                        SolidBrush luz = new SolidBrush(Color.FromArgb((int)(brillo[i, j] * 255), 37, 99, 235));
+                        float r = 1.5F + 2 * brillo[i, j];
+                        g.FillEllipse(luz, x + 0.5F - r, y + 0.5F - r, 2 * r, 2 * r);
+                        luz.Dispose();
+                    }
                 }
             }
             punto.Dispose();
@@ -141,16 +224,12 @@ namespace SimulatorForms
             g.FillPath(oscuro, cuadro);
             oscuro.Dispose();
             cuadro.Dispose();
-            float cx = icono.X + 22;
-            float cy = icono.Y + 22;
-            PointF[] avion = new PointF[] {
-                new PointF(cx, cy - 15), new PointF(cx + 2.5F, cy - 8), new PointF(cx + 2.5F, cy - 3),
-                new PointF(cx + 15, cy + 4), new PointF(cx + 15, cy + 7), new PointF(cx + 2.5F, cy + 3),
-                new PointF(cx + 2.5F, cy + 9), new PointF(cx + 6, cy + 12), new PointF(cx + 6, cy + 14),
-                new PointF(cx, cy + 12.5F), new PointF(cx - 6, cy + 14), new PointF(cx - 6, cy + 12),
-                new PointF(cx - 2.5F, cy + 9), new PointF(cx - 2.5F, cy + 3), new PointF(cx - 15, cy + 7),
-                new PointF(cx - 15, cy + 4), new PointF(cx - 2.5F, cy - 3), new PointF(cx - 2.5F, cy - 8) };
-            g.FillPolygon(Brushes.White, avion);
+            avion.Dibujar(g, Brushes.White, icono.X + 22, icono.Y + 22, 1, -90);
+
+            // avion mascota que sigue al raton, por encima del fondo y por debajo de los controles
+            SolidBrush cuerpo = new SolidBrush(Color.FromArgb(24, 31, 45));
+            avion.Dibujar(g, cuerpo, avionX, avionY, 1.1F, (float)(rumbo * 180 / Math.PI));
+            cuerpo.Dispose();
         }
 
         private void lnkModo_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
@@ -252,6 +331,7 @@ namespace SimulatorForms
         private void FormLogin_FormClosed(object sender, FormClosedEventArgs e)
         // al cerrar el formulario cerramos la base de datos
         {
+            reloj.Stop();
             gestion.Cerrar();
         }
     }
