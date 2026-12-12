@@ -22,11 +22,19 @@ namespace SimulatorForms
         bool habiaConflicto; // si en el paso anterior ya habia conflicto (para pitar solo al empezar)
         bool conflictosComprobados; // si ya se ha anticipado el conflicto desde la posicion inicial
 
-        // Para pasar de coordenadas del espacio aereo a pixeles del mapa
-        double escala;
+        // Limites del espacio aereo y paso a pixeles con la vista 3D
+        Proyeccion3D proyeccion; // calcula donde cae cada punto 3D en la pantalla
         double minX;
         double minY;
+        double maxX;
+        double maxY;
         int margen; // pixeles libres alrededor del mapa
+        double nivelSuelo; // nivel que se dibuja en el suelo de la vista 3D
+        double alturaPorNivel; // altura dibujada por cada nivel (exagerada para que se vean las diferencias)
+        double alturaMaxima; // altura dibujada del nivel mas alto
+        bool arrastrando; // si el boton del raton esta pulsado sobre el mapa
+        bool hanArrastrado; // si el raton se ha movido de verdad mientras estaba pulsado
+        Point ultimoPunto; // ultima posicion del raton mientras se arrastra
 
         Brush[] colores; // un color para cada vuelo (se repiten si hay mas vuelos que colores)
         Pen[] lapices; // los mismos colores para las lineas
@@ -42,6 +50,7 @@ namespace SimulatorForms
             this.habiaConflicto = false;
             this.conflictosComprobados = false;
             this.margen = 30;
+            this.proyeccion = new Proyeccion3D();
 
             colores = new Brush[] { Brushes.Blue, Brushes.Green, Brushes.DarkOrange, Brushes.Purple,
                 Brushes.Teal, Brushes.Brown, Brushes.DeepPink, Brushes.Olive };
@@ -75,13 +84,13 @@ namespace SimulatorForms
         // Metodos
 
         private void CalcularEscala()
-        // calcula la escala para que todas las rutas (y sus elipses) quepan en el mapa
+        // calcula los limites del espacio aereo para que todas las rutas (y sus elipses) quepan en el mapa
         {
             FlightPlanList vuelos = simulacion.GetVuelos();
             minX = vuelos.GetFlightPlan(0).GetPosicionInicial().GetX();
             minY = vuelos.GetFlightPlan(0).GetPosicionInicial().GetY();
-            double maxX = minX;
-            double maxY = minY;
+            maxX = minX;
+            maxY = minY;
 
             int i = 0;
             while (i < vuelos.Numero())
@@ -102,41 +111,95 @@ namespace SimulatorForms
             maxX = maxX + radio;
             maxY = maxY + radio;
 
-            double escalaX = (pbMapa.ClientSize.Width - 2 * margen) / (maxX - minX);
-            double escalaY = (pbMapa.ClientSize.Height - 2 * margen) / (maxY - minY);
-            escala = Math.Min(escalaX, escalaY);
+            PrepararVista();
+            VistaSuperior();
         }
 
-        private float PantallaX(double x)
-        // convierte una coordenada X del espacio aereo en la X del pixel del mapa
+        private void PrepararVista()
+        // recalcula la altura dibujada de cada nivel y centra la vista 3D en el espacio aereo.
+        // El nivel mas bajo queda un poco por encima del suelo y el mas alto a 0.4 veces el lado del mapa
         {
-            return (float)(margen + (x - minX) * escala);
+            FlightPlanList vuelos = simulacion.GetVuelos();
+            int nivelMin = vuelos.GetFlightPlan(0).GetNivel();
+            int nivelMax = nivelMin;
+            int i = 1;
+            while (i < vuelos.Numero())
+            {
+                nivelMin = Math.Min(nivelMin, vuelos.GetFlightPlan(i).GetNivel());
+                nivelMax = Math.Max(nivelMax, vuelos.GetFlightPlan(i).GetNivel());
+                i++;
+            }
+
+            double ancho = maxX - minX;
+            double largo = maxY - minY;
+            nivelSuelo = nivelMin - 20;
+            alturaMaxima = 0.4 * Math.Max(ancho, largo);
+            alturaPorNivel = alturaMaxima / (nivelMax - nivelSuelo);
+
+            // La escala base hace que la caja entera (mapa y altura) quepa en el panel con cualquier giro
+            double diagonal = Math.Sqrt(ancho * ancho + largo * largo + alturaMaxima * alturaMaxima);
+            double lado = Math.Min(pbMapa.ClientSize.Width, pbMapa.ClientSize.Height) - 2 * margen;
+            proyeccion.SetCentro((minX + maxX) / 2, (minY + maxY) / 2, alturaMaxima / 2);
+            proyeccion.SetPantalla(pbMapa.ClientSize.Width / 2.0, pbMapa.ClientSize.Height / 2.0, lado / diagonal);
         }
 
-        private float PantallaY(double y)
-        // convierte una coordenada Y del espacio aereo en la Y del pixel del mapa
+        private void VistaSuperior()
+        // pone la vista desde arriba, con el mapa llenando el panel (como el mapa plano de antes)
         {
-            return (float)(margen + (y - minY) * escala);
+            double ancho = maxX - minX;
+            double largo = maxY - minY;
+            double diagonal = Math.Sqrt(ancho * ancho + largo * largo + alturaMaxima * alturaMaxima);
+            proyeccion.VistaSuperior();
+            proyeccion.SetZoom(diagonal / Math.Max(ancho, largo));
+        }
+
+        private double Altura(int nivel)
+        // devuelve la altura dibujada de un nivel de vuelo
+        {
+            return (nivel - nivelSuelo) * alturaPorNivel;
+        }
+
+        private PointF Punto(double x, double y, double z)
+        // devuelve el pixel donde se dibuja el punto (x, y) del espacio aereo a la altura z
+        {
+            double[] p = proyeccion.Proyectar(x, y, z);
+            return new PointF((float)p[0], (float)p[1]);
+        }
+
+        private void DibujarSuelo(Graphics g)
+        // dibuja la rejilla del suelo, de 10 x 10 casillas, para ver el espacio aereo
+        {
+            Pen rejilla = new Pen(Color.FromArgb(120, 150, 160, 175));
+            int i = 0;
+            while (i <= 10)
+            {
+                double x = minX + (maxX - minX) * i / 10;
+                double y = minY + (maxY - minY) * i / 10;
+                g.DrawLine(rejilla, Punto(x, minY, 0), Punto(x, maxY, 0));
+                g.DrawLine(rejilla, Punto(minX, y, 0), Punto(maxX, y, 0));
+                i++;
+            }
+            rejilla.Dispose();
         }
 
         private void pbMapa_Paint(object sender, PaintEventArgs e)
-        // dibuja todos los vuelos cada vez que el mapa se tiene que repintar
+        // dibuja el suelo y todos los vuelos cada vez que el mapa se tiene que repintar
         {
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            DibujarSuelo(e.Graphics);
             FlightPlanList vuelos = simulacion.GetVuelos();
-            float radio = (float)(simulacion.GetDistanciaSeguridad() / 2 * escala);
 
             int i = 0;
             while (i < vuelos.Numero())
             {
-                DibujarVuelo(e.Graphics, vuelos.GetFlightPlan(i), i, radio);
+                DibujarVuelo(e.Graphics, vuelos.GetFlightPlan(i), i);
                 i++;
             }
         }
 
-        private void DibujarVuelo(Graphics g, FlightPlan vuelo, int i, float radio)
-        // dibuja la ruta, el destino, el avion y la elipse de seguridad del vuelo i.
-        // Si esta en conflicto se dibuja en rojo
+        private void DibujarVuelo(Graphics g, FlightPlan vuelo, int i)
+        // dibuja la ruta, el destino, el avion, su linea hasta el suelo y la elipse de seguridad del vuelo i,
+        // todo a la altura de su nivel. Si esta en conflicto se dibuja en rojo
         {
             Brush relleno = colores[i % colores.Length];
             Pen lapiz = lapices[i % lapices.Length];
@@ -145,28 +208,47 @@ namespace SimulatorForms
                 relleno = Brushes.Red;
                 lapiz = Pens.Red;
             }
+            double z = Altura(vuelo.GetNivel());
+            double xAvion = vuelo.GetCurrentPosition().GetX();
+            double yAvion = vuelo.GetCurrentPosition().GetY();
 
             // Ruta completa: linea desde la posicion inicial hasta la final, y un cuadrado en el destino
-            float xFin = PantallaX(vuelo.GetFinalPosition().GetX());
-            float yFin = PantallaY(vuelo.GetFinalPosition().GetY());
-            g.DrawLine(lapiz, PantallaX(vuelo.GetPosicionInicial().GetX()), PantallaY(vuelo.GetPosicionInicial().GetY()), xFin, yFin);
-            g.FillRectangle(relleno, xFin - 3, yFin - 3, 6, 6);
+            PointF fin = Punto(vuelo.GetFinalPosition().GetX(), vuelo.GetFinalPosition().GetY(), z);
+            g.DrawLine(lapiz, Punto(vuelo.GetPosicionInicial().GetX(), vuelo.GetPosicionInicial().GetY(), z), fin);
+            g.FillRectangle(relleno, fin.X - 3, fin.Y - 3, 6, 6);
+
+            // Linea vertical hasta el suelo, con un punto debajo del avion
+            PointF avion = Punto(xAvion, yAvion, z);
+            PointF suelo = Punto(xAvion, yAvion, 0);
+            Pen vertical = new Pen(Color.FromArgb(110, 90, 90, 90));
+            vertical.DashStyle = DashStyle.Dot;
+            g.DrawLine(vertical, avion, suelo);
+            vertical.Dispose();
+            g.FillEllipse(Brushes.Gray, suelo.X - 2, suelo.Y - 2, 4, 4);
 
             // Avion: un punto de 10x10 centrado en la posicion actual, con su identificador
-            float x = PantallaX(vuelo.GetCurrentPosition().GetX());
-            float y = PantallaY(vuelo.GetCurrentPosition().GetY());
-            g.FillEllipse(relleno, x - 5, y - 5, 10, 10);
-            g.DrawString(vuelo.GetId(), this.Font, relleno, x + 7, y - 7);
+            g.FillEllipse(relleno, avion.X - 5, avion.Y - 5, 10, 10);
+            g.DrawString(vuelo.GetId(), this.Font, relleno, avion.X + 7, avion.Y - 7);
 
-            // Elipse de seguridad de radio la mitad de la distancia de seguridad:
-            // si las de dos vuelos se tocan, estan en conflicto
-            g.DrawEllipse(lapiz, x - radio, y - radio, 2 * radio, 2 * radio);
+            // Elipse de seguridad de radio la mitad de la distancia de seguridad (un circulo en el aire,
+            // que en la vista 3D se ve como elipse): si las de dos vuelos se tocan, estan en conflicto
+            double radio = simulacion.GetDistanciaSeguridad() / 2;
+            PointF[] circulo = new PointF[36];
+            int k = 0;
+            while (k < circulo.Length)
+            {
+                double angulo = 2 * Math.PI * k / circulo.Length;
+                circulo[k] = Punto(xAvion + radio * Math.Cos(angulo), yAvion + radio * Math.Sin(angulo), z);
+                k++;
+            }
+            g.DrawPolygon(lapiz, circulo);
         }
 
         private void ActualizarPantalla()
         // vuelve a dibujar el mapa, muestra el tiempo y la alarma si hay conflicto
         {
             enConflicto = simulacion.VuelosEnConflicto();
+            PrepararVista();
 
             // Texto de la alarma con los vuelos que estan en conflicto
             FlightPlanList vuelos = simulacion.GetVuelos();
@@ -522,15 +604,96 @@ namespace SimulatorForms
             return i;
         }
 
+        private List<FlightPlan> VuelosEnPixel(int pixelX, int pixelY)
+        // devuelve los vuelos cuyo avion se dibuja a menos de 10 pixeles del punto clicado
+        {
+            FlightPlanList vuelos = simulacion.GetVuelos();
+            List<FlightPlan> encontrados = new List<FlightPlan>();
+            int i = 0;
+            while (i < vuelos.Numero())
+            {
+                FlightPlan vuelo = vuelos.GetFlightPlan(i);
+                PointF avion = Punto(vuelo.GetCurrentPosition().GetX(), vuelo.GetCurrentPosition().GetY(), Altura(vuelo.GetNivel()));
+                double dx = avion.X - pixelX;
+                double dy = avion.Y - pixelY;
+                if (Math.Sqrt(dx * dx + dy * dy) <= 10)
+                {
+                    encontrados.Add(vuelo);
+                }
+                i++;
+            }
+            return encontrados;
+        }
+
+        private void pbMapa_MouseDown(object sender, MouseEventArgs e)
+        // empieza a arrastrar para girar la vista
+        {
+            arrastrando = true;
+            hanArrastrado = false;
+            ultimoPunto = e.Location;
+        }
+
+        private void pbMapa_MouseMove(object sender, MouseEventArgs e)
+        // mientras se arrastra, gira la vista en horizontal y la inclina en vertical
+        {
+            if (arrastrando)
+            {
+                int dx = e.X - ultimoPunto.X;
+                int dy = e.Y - ultimoPunto.Y;
+                if (Math.Abs(dx) + Math.Abs(dy) > 0)
+                {
+                    // Hasta moverse 3 pixeles desde el principio se considera un clic y no un arrastre
+                    hanArrastrado = hanArrastrado || Math.Abs(dx) + Math.Abs(dy) > 3;
+                    proyeccion.Girar(dx * 0.01, dy * 0.01);
+                    ultimoPunto = e.Location;
+                    pbMapa.Invalidate();
+                }
+            }
+        }
+
+        private void pbMapa_MouseUp(object sender, MouseEventArgs e)
+        // termina el arrastre
+        {
+            arrastrando = false;
+        }
+
+        private void pbMapa_MouseWheel(object sender, MouseEventArgs e)
+        // la rueda acerca o aleja la vista
+        {
+            if (e.Delta > 0)
+            {
+                proyeccion.SetZoom(proyeccion.GetZoom() * 1.1);
+            }
+            else
+            {
+                proyeccion.SetZoom(proyeccion.GetZoom() / 1.1);
+            }
+            pbMapa.Invalidate();
+        }
+
+        private void pbMapa_MouseEnter(object sender, EventArgs e)
+        // da el foco al mapa para que reciba la rueda del raton
+        {
+            pbMapa.Focus();
+        }
+
+        private void btnVistaSuperior_Click(object sender, EventArgs e)
+        // vuelve a la vista plana desde arriba
+        {
+            VistaSuperior();
+            pbMapa.Invalidate();
+        }
+
         private void pbMapa_MouseClick(object sender, MouseEventArgs e)
         // si se clica en un avion, abre sus datos y deja cambiar su velocidad.
         // Si hay varios aviones en el punto clicado, se abren uno detras de otro
         {
-            // Pasamos el pixel clicado a coordenadas del espacio aereo.
-            // El avion se dibuja con radio 5 pixeles; dejamos 8 para que sea facil acertar
-            double x = minX + (e.X - margen) / escala;
-            double y = minY + (e.Y - margen) / escala;
-            List<FlightPlan> clicados = simulacion.VuelosEnPunto(x, y, 8 / escala);
+            // Si se ha arrastrado para girar, no es un clic sobre un avion
+            if (hanArrastrado)
+            {
+                return;
+            }
+            List<FlightPlan> clicados = VuelosEnPixel(e.X, e.Y);
 
             if (clicados.Count > 0)
             {

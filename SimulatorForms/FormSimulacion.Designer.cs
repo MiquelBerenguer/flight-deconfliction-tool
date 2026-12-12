@@ -29,7 +29,7 @@ namespace SimulatorForms
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            this.pbMapa = new System.Windows.Forms.PictureBox();
+            this.pbMapa = new SimulatorForms.PanelVista();
             this.lblControles = new System.Windows.Forms.Label();
             this.btnPaso = new System.Windows.Forms.Button();
             this.btnDeshacer = new System.Windows.Forms.Button();
@@ -46,10 +46,10 @@ namespace SimulatorForms
             this.lblOtros = new System.Windows.Forms.Label();
             this.btnLista = new System.Windows.Forms.Button();
             this.btnGuardar = new System.Windows.Forms.Button();
+            this.btnVistaSuperior = new System.Windows.Forms.Button();
             this.lblAyuda = new System.Windows.Forms.Label();
             this.timerSimulacion = new System.Windows.Forms.Timer(this.components);
-            ((System.ComponentModel.ISupportInitialize)(this.pbMapa)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.dgvVelocidades)).BeginInit();
+                        ((System.ComponentModel.ISupportInitialize)(this.dgvVelocidades)).BeginInit();
             this.SuspendLayout();
             //
             // pbMapa
@@ -60,9 +60,13 @@ namespace SimulatorForms
             this.pbMapa.Name = "pbMapa";
             this.pbMapa.Size = new System.Drawing.Size(600, 600);
             this.pbMapa.TabIndex = 0;
-            this.pbMapa.TabStop = false;
             this.pbMapa.Paint += new System.Windows.Forms.PaintEventHandler(this.pbMapa_Paint);
             this.pbMapa.MouseClick += new System.Windows.Forms.MouseEventHandler(this.pbMapa_MouseClick);
+            this.pbMapa.MouseDown += new System.Windows.Forms.MouseEventHandler(this.pbMapa_MouseDown);
+            this.pbMapa.MouseMove += new System.Windows.Forms.MouseEventHandler(this.pbMapa_MouseMove);
+            this.pbMapa.MouseUp += new System.Windows.Forms.MouseEventHandler(this.pbMapa_MouseUp);
+            this.pbMapa.MouseWheel += new System.Windows.Forms.MouseEventHandler(this.pbMapa_MouseWheel);
+            this.pbMapa.MouseEnter += new System.EventHandler(this.pbMapa_MouseEnter);
             //
             // lblControles
             //
@@ -229,15 +233,25 @@ namespace SimulatorForms
             this.btnGuardar.UseVisualStyleBackColor = true;
             this.btnGuardar.Click += new System.EventHandler(this.btnGuardar_Click);
             //
+            // btnVistaSuperior
+            //
+            this.btnVistaSuperior.Location = new System.Drawing.Point(874, 106);
+            this.btnVistaSuperior.Name = "btnVistaSuperior";
+            this.btnVistaSuperior.Size = new System.Drawing.Size(115, 26);
+            this.btnVistaSuperior.TabIndex = 18;
+            this.btnVistaSuperior.Text = "Vista superior";
+            this.btnVistaSuperior.UseVisualStyleBackColor = true;
+            this.btnVistaSuperior.Click += new System.EventHandler(this.btnVistaSuperior_Click);
+            //
             // lblAyuda
             //
             this.lblAyuda.AutoSize = true;
             this.lblAyuda.ForeColor = System.Drawing.Color.DimGray;
-            this.lblAyuda.Location = new System.Drawing.Point(628, 592);
+            this.lblAyuda.Location = new System.Drawing.Point(628, 586);
             this.lblAyuda.Name = "lblAyuda";
-            this.lblAyuda.Size = new System.Drawing.Size(250, 13);
+            this.lblAyuda.Size = new System.Drawing.Size(250, 26);
             this.lblAyuda.TabIndex = 16;
-            this.lblAyuda.Text = "Haz clic en un avión del mapa para ver sus datos.";
+            this.lblAyuda.Text = "Arrastra para girar y usa la rueda para acercar.\nHaz clic en un avión para ver sus datos.";
             //
             // timerSimulacion
             //
@@ -249,6 +263,7 @@ namespace SimulatorForms
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(1002, 624);
+            this.Controls.Add(this.btnVistaSuperior);
             this.Controls.Add(this.lblAyuda);
             this.Controls.Add(this.btnGuardar);
             this.Controls.Add(this.btnLista);
@@ -274,7 +289,6 @@ namespace SimulatorForms
             this.Text = "Simulación";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.FormSimulacion_FormClosing);
             this.Shown += new System.EventHandler(this.FormSimulacion_Shown);
-            ((System.ComponentModel.ISupportInitialize)(this.pbMapa)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.dgvVelocidades)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -283,7 +297,7 @@ namespace SimulatorForms
 
         #endregion
 
-        private System.Windows.Forms.PictureBox pbMapa;
+        private SimulatorForms.PanelVista pbMapa;
         private System.Windows.Forms.Label lblControles;
         private System.Windows.Forms.Button btnPaso;
         private System.Windows.Forms.Button btnDeshacer;
@@ -300,6 +314,7 @@ namespace SimulatorForms
         private System.Windows.Forms.Label lblOtros;
         private System.Windows.Forms.Button btnLista;
         private System.Windows.Forms.Button btnGuardar;
+        private System.Windows.Forms.Button btnVistaSuperior;
         private System.Windows.Forms.Label lblAyuda;
         private System.Windows.Forms.Timer timerSimulacion;
     }
