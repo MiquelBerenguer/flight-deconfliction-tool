@@ -7,3 +7,6 @@ INSERT OR IGNORE INTO companias VALUES ('Iberia', '+34900000101', 'operaciones@i
 INSERT OR IGNORE INTO companias VALUES ('Vueling', '+34900000202', 'operaciones@vueling.example');
 INSERT OR IGNORE INTO companias VALUES ('Ryanair', '+35310000303', 'operaciones@ryanair.example');
 INSERT OR IGNORE INTO companias VALUES ('AirEuropa', '+34900000404', 'operaciones@aireuropa.example');
+
+-- Usuario de prueba que muestra la pantalla de login
+INSERT OR IGNORE INTO usuarios VALUES ('demo', 'demo');

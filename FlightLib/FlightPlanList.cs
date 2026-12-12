@@ -67,7 +67,7 @@ namespace FlightLib
         }
 
         public int Cargar(string fichero)
-        // lee los vuelos de un fichero de texto, uno por linea: ID Compañia X0 Y0 X1 Y1 Velocidad.
+        // lee los vuelos de un fichero de texto, uno por linea: ID Compañia X0 Y0 X1 Y1 Velocidad [Nivel].
         // Devuelve 0 si todo va bien, -1 si el fichero no existe, -2 si no tiene ningun vuelo,
         // o el numero de la primera linea que esta mal (formato, numeros, velocidad o ID repetido)
         {
@@ -106,11 +106,11 @@ namespace FlightLib
 
         private bool AñadirLinea(string linea)
         // crea el vuelo descrito en una linea del fichero y lo añade.
-        // Devuelve false si la linea esta mal: no tiene 7 datos, algun numero no lo es,
-        // la velocidad no es mayor que 0, el origen es igual al destino o el ID esta repetido
+        // Devuelve false si la linea esta mal: no tiene 7 u 8 datos, algun numero no lo es,
+        // la velocidad no es mayor que 0, el nivel es negativo, el origen es igual al destino o el ID esta repetido
         {
             string[] trozos = linea.Trim().Split(' ');
-            if (trozos.Length != 7)
+            if (trozos.Length != 7 && trozos.Length != 8)
             {
                 return false;
             }
@@ -123,15 +123,26 @@ namespace FlightLib
                 double y1 = Convert.ToDouble(trozos[5]);
                 double velocidad = Convert.ToDouble(trozos[6]);
 
-                if (velocidad <= 0 || (x0 == x1 && y0 == y1))
+                // Sin nivel en el fichero, el vuelo va a FL300
+                int nivel = 300;
+                if (trozos.Length == 8)
+                {
+                    nivel = Convert.ToInt32(trozos[7]);
+                }
+
+                if (velocidad <= 0 || nivel < 0 || (x0 == x1 && y0 == y1))
                 {
                     return false;
                 }
 
-                FlightPlan vuelo = new FlightPlan(trozos[0], trozos[1], x0, y0, x1, y1, velocidad);
+                FlightPlan vuelo = new FlightPlan(trozos[0], trozos[1], x0, y0, x1, y1, velocidad, nivel);
                 return Añadir(vuelo) == 0;
             }
             catch (FormatException)
+            {
+                return false;
+            }
+            catch (OverflowException)
             {
                 return false;
             }
@@ -147,18 +158,32 @@ namespace FlightLib
                 escritor.WriteLine(vuelo.GetId() + " " + vuelo.GetEmpresa() + " " +
                     vuelo.GetCurrentPosition().GetX() + " " + vuelo.GetCurrentPosition().GetY() + " " +
                     vuelo.GetFinalPosition().GetX() + " " + vuelo.GetFinalPosition().GetY() + " " +
-                    vuelo.GetVelocidad());
+                    vuelo.GetVelocidad() + " " + vuelo.GetNivel());
             }
             escritor.Close();
         }
 
         public List<FlightPlan> VuelosConCambios()
-        // devuelve los vuelos cuya velocidad es distinta de la que tenian al cargar el fichero
+        // devuelve los vuelos cuya velocidad o nivel son distintos de los que tenian al cargar el fichero
         {
             List<FlightPlan> cambiados = new List<FlightPlan>();
             foreach (FlightPlan vuelo in vuelos)
             {
-                if (vuelo.HaCambiadoVelocidad())
+                if (vuelo.HaCambiadoVelocidad() || vuelo.HaCambiadoNivel())
+                {
+                    cambiados.Add(vuelo);
+                }
+            }
+            return cambiados;
+        }
+
+        public List<FlightPlan> VuelosConCambioNivel()
+        // devuelve los vuelos cuyo nivel es distinto del que tenian al cargar el fichero
+        {
+            List<FlightPlan> cambiados = new List<FlightPlan>();
+            foreach (FlightPlan vuelo in vuelos)
+            {
+                if (vuelo.HaCambiadoNivel())
                 {
                     cambiados.Add(vuelo);
                 }
@@ -194,16 +219,15 @@ namespace FlightLib
         }
 
         public void GuardarCambios(string fichero, CompaniaList companias)
-        // escribe en un fichero cada cambio de velocidad con el telefono y el email de la compañia,
+        // escribe en un fichero cada cambio de velocidad o de nivel con el telefono y el email de la compañia,
         // para poder avisarla. Si la compañia no esta en la base de datos lo indica
         {
             StreamWriter escritor = new StreamWriter(fichero);
-            escritor.WriteLine("INFORME DE CAMBIOS DE VELOCIDAD");
+            escritor.WriteLine("INFORME DE CAMBIOS");
             escritor.WriteLine();
             foreach (FlightPlan vuelo in VuelosConCambios())
             {
-                escritor.WriteLine("Vuelo " + vuelo.GetId() + " (" + vuelo.GetEmpresa() + "): velocidad " +
-                    vuelo.GetVelocidadInicial().ToString("F2") + " -> " + vuelo.GetVelocidad().ToString("F2"));
+                escritor.WriteLine("Vuelo " + vuelo.GetId() + " (" + vuelo.GetEmpresa() + "): " + TextoCambios(vuelo));
 
                 Compania compania = companias.BuscarCompania(vuelo.GetEmpresa());
                 if (compania == null)
@@ -218,6 +242,25 @@ namespace FlightLib
             escritor.Close();
         }
 
+        private string TextoCambios(FlightPlan vuelo)
+        // devuelve el cambio del vuelo como "velocidad antes -> despues" y/o "nivel FLantes -> FLdespues"
+        {
+            string texto = "";
+            if (vuelo.HaCambiadoVelocidad())
+            {
+                texto = "velocidad " + vuelo.GetVelocidadInicial().ToString("F2") + " -> " + vuelo.GetVelocidad().ToString("F2");
+            }
+            if (vuelo.HaCambiadoNivel())
+            {
+                if (texto != "")
+                {
+                    texto = texto + ", ";
+                }
+                texto = texto + "nivel FL" + vuelo.GetNivelInicial() + " -> FL" + vuelo.GetNivel();
+            }
+            return texto;
+        }
+
         public FlightPlanList Copia()
         // devuelve una lista nueva con una copia de cada vuelo que empieza en su posicion actual.
         // Sirve para anticipar conflictos sin mover los vuelos reales
@@ -228,7 +271,7 @@ namespace FlightLib
                 copia.vuelos.Add(new FlightPlan(vuelo.GetId(), vuelo.GetEmpresa(),
                     vuelo.GetCurrentPosition().GetX(), vuelo.GetCurrentPosition().GetY(),
                     vuelo.GetFinalPosition().GetX(), vuelo.GetFinalPosition().GetY(),
-                    vuelo.GetVelocidad()));
+                    vuelo.GetVelocidad(), vuelo.GetNivel()));
             }
             return copia;
         }
@@ -259,7 +302,7 @@ namespace FlightLib
             return true;
         }
 
-        public bool HayConflicto(double distanciaSeguridad, int numero)
+        public bool HayConflicto(double distanciaSeguridad, int separacionVertical, int numero)
         // indica si alguna pareja de entre los primeros "numero" vuelos esta en conflicto ahora mismo.
         // Cada pareja se mira una sola vez (j > i) y paramos en el primer conflicto
         {
@@ -269,7 +312,7 @@ namespace FlightLib
                 int j = i + 1;
                 while (j < numero)
                 {
-                    if (vuelos[i].EstaEnConflicto(vuelos[j], distanciaSeguridad))
+                    if (vuelos[i].EstaEnConflicto(vuelos[j], distanciaSeguridad, separacionVertical))
                     {
                         return true;
                     }
@@ -280,7 +323,7 @@ namespace FlightLib
             return false;
         }
 
-        public bool[] VuelosEnConflicto(double distanciaSeguridad)
+        public bool[] VuelosEnConflicto(double distanciaSeguridad, int separacionVertical)
         // devuelve, para cada vuelo de la lista, si esta en conflicto con algun otro ahora mismo
         {
             bool[] enConflicto = new bool[vuelos.Count];
@@ -290,7 +333,7 @@ namespace FlightLib
                 int j = i + 1;
                 while (j < vuelos.Count)
                 {
-                    if (vuelos[i].EstaEnConflicto(vuelos[j], distanciaSeguridad))
+                    if (vuelos[i].EstaEnConflicto(vuelos[j], distanciaSeguridad, separacionVertical))
                     {
                         enConflicto[i] = true;
                         enConflicto[j] = true;
