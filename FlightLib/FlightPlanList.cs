@@ -164,12 +164,12 @@ namespace FlightLib
         }
 
         public List<FlightPlan> VuelosConCambios()
-        // devuelve los vuelos cuya velocidad es distinta de la que tenian al cargar el fichero
+        // devuelve los vuelos cuya velocidad o nivel son distintos de los que tenian al cargar el fichero
         {
             List<FlightPlan> cambiados = new List<FlightPlan>();
             foreach (FlightPlan vuelo in vuelos)
             {
-                if (vuelo.HaCambiadoVelocidad())
+                if (vuelo.HaCambiadoVelocidad() || vuelo.HaCambiadoNivel())
                 {
                     cambiados.Add(vuelo);
                 }
@@ -219,16 +219,15 @@ namespace FlightLib
         }
 
         public void GuardarCambios(string fichero, CompaniaList companias)
-        // escribe en un fichero cada cambio de velocidad con el telefono y el email de la compañia,
+        // escribe en un fichero cada cambio de velocidad o de nivel con el telefono y el email de la compañia,
         // para poder avisarla. Si la compañia no esta en la base de datos lo indica
         {
             StreamWriter escritor = new StreamWriter(fichero);
-            escritor.WriteLine("INFORME DE CAMBIOS DE VELOCIDAD");
+            escritor.WriteLine("INFORME DE CAMBIOS");
             escritor.WriteLine();
             foreach (FlightPlan vuelo in VuelosConCambios())
             {
-                escritor.WriteLine("Vuelo " + vuelo.GetId() + " (" + vuelo.GetEmpresa() + "): velocidad " +
-                    vuelo.GetVelocidadInicial().ToString("F2") + " -> " + vuelo.GetVelocidad().ToString("F2"));
+                escritor.WriteLine("Vuelo " + vuelo.GetId() + " (" + vuelo.GetEmpresa() + "): " + TextoCambios(vuelo));
 
                 Compania compania = companias.BuscarCompania(vuelo.GetEmpresa());
                 if (compania == null)
@@ -241,6 +240,25 @@ namespace FlightLib
                 }
             }
             escritor.Close();
+        }
+
+        private string TextoCambios(FlightPlan vuelo)
+        // devuelve el cambio del vuelo como "velocidad antes -> despues" y/o "nivel FLantes -> FLdespues"
+        {
+            string texto = "";
+            if (vuelo.HaCambiadoVelocidad())
+            {
+                texto = "velocidad " + vuelo.GetVelocidadInicial().ToString("F2") + " -> " + vuelo.GetVelocidad().ToString("F2");
+            }
+            if (vuelo.HaCambiadoNivel())
+            {
+                if (texto != "")
+                {
+                    texto = texto + ", ";
+                }
+                texto = texto + "nivel FL" + vuelo.GetNivelInicial() + " -> FL" + vuelo.GetNivel();
+            }
+            return texto;
         }
 
         public FlightPlanList Copia()
