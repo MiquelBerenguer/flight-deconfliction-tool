@@ -27,10 +27,17 @@ namespace SimulatorForms
             string baseDatos = Path.Combine(Application.StartupPath, "datos.sqlite");
 
             // Primero hay que entrar con un usuario; si se cierra el login, la aplicacion termina
+            // Si el controlador pulsa Cerrar sesión, se vuelve a pedir el login
             FormLogin formLogin = new FormLogin(baseDatos);
-            if (formLogin.ShowDialog() == DialogResult.OK)
+            while (formLogin.ShowDialog() == DialogResult.OK)
             {
-                Application.Run(new FormPrincipal(formLogin.GetUsuario(), baseDatos));
+                FormPrincipal formPrincipal = new FormPrincipal(formLogin.GetUsuario(), baseDatos);
+                Application.Run(formPrincipal);
+                if (!formPrincipal.GetCerrarSesion())
+                {
+                    break;
+                }
+                formLogin = new FormLogin(baseDatos);
             }
         }
     }
