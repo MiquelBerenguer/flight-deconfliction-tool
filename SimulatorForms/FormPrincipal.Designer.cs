@@ -36,6 +36,8 @@ namespace SimulatorForms
             this.parametrosToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.simularToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.salirToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.companiasToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.informeToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.lblTitulo = new System.Windows.Forms.Label();
             this.lblUsuario = new System.Windows.Forms.Label();
             this.lblVuelos = new System.Windows.Forms.Label();
@@ -49,6 +51,7 @@ namespace SimulatorForms
             this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.vuelosToolStripMenuItem,
             this.simulacionToolStripMenuItem,
+            this.companiasToolStripMenuItem,
             this.salirToolStripMenuItem});
             this.menuStrip1.Location = new System.Drawing.Point(0, 0);
             this.menuStrip1.Name = "menuStrip1";
@@ -83,7 +86,8 @@ namespace SimulatorForms
             //
             this.simulacionToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.parametrosToolStripMenuItem,
-            this.simularToolStripMenuItem});
+            this.simularToolStripMenuItem,
+            this.informeToolStripMenuItem});
             this.simulacionToolStripMenuItem.Name = "simulacionToolStripMenuItem";
             this.simulacionToolStripMenuItem.Size = new System.Drawing.Size(76, 20);
             this.simulacionToolStripMenuItem.Text = "Simulación";
@@ -101,6 +105,20 @@ namespace SimulatorForms
             this.simularToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
             this.simularToolStripMenuItem.Text = "Simular";
             this.simularToolStripMenuItem.Click += new System.EventHandler(this.simularToolStripMenuItem_Click);
+            //
+            // informeToolStripMenuItem
+            //
+            this.informeToolStripMenuItem.Name = "informeToolStripMenuItem";
+            this.informeToolStripMenuItem.Size = new System.Drawing.Size(240, 22);
+            this.informeToolStripMenuItem.Text = "Informe de cambios de velocidad...";
+            this.informeToolStripMenuItem.Click += new System.EventHandler(this.informeToolStripMenuItem_Click);
+            //
+            // companiasToolStripMenuItem
+            //
+            this.companiasToolStripMenuItem.Name = "companiasToolStripMenuItem";
+            this.companiasToolStripMenuItem.Size = new System.Drawing.Size(80, 20);
+            this.companiasToolStripMenuItem.Text = "Compañías";
+            this.companiasToolStripMenuItem.Click += new System.EventHandler(this.companiasToolStripMenuItem_Click);
             //
             // salirToolStripMenuItem
             //
@@ -178,6 +196,7 @@ namespace SimulatorForms
             this.Name = "FormPrincipal";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Deconflicting Tool";
+            this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.FormPrincipal_FormClosed);
             this.menuStrip1.ResumeLayout(false);
             this.menuStrip1.PerformLayout();
             this.ResumeLayout(false);
@@ -195,6 +214,8 @@ namespace SimulatorForms
         private System.Windows.Forms.ToolStripMenuItem parametrosToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem simularToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem salirToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem companiasToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem informeToolStripMenuItem;
         private System.Windows.Forms.Label lblTitulo;
         private System.Windows.Forms.Label lblUsuario;
         private System.Windows.Forms.Label lblVuelos;

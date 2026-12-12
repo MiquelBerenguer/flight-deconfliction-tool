@@ -14,9 +14,11 @@ namespace FlightLib
         Position currentPosition; // posicion actual
         Position finalPosition; // posicion final
         double velocidad;
+        double velocidadInicial; // la velocidad con la que se cargo, para saber si se ha cambiado
 
         // Constructures
         public FlightPlan(string id, string empresa, double cpx, double cpy, double fpx, double fpy, double velocidad)
+        // crea un vuelo que empieza en (cpx, cpy) y va a (fpx, fpy) con la velocidad indicada
         {
             this.id = id;
             this.empresa = empresa;
@@ -24,6 +26,7 @@ namespace FlightLib
             this.currentPosition = new Position(cpx, cpy);
             this.finalPosition = new Position(fpx, fpy);
             this.velocidad = velocidad;
+            this.velocidadInicial = velocidad;
         }
 
         // Metodos
@@ -51,6 +54,16 @@ namespace FlightLib
         public void SetVelocidad(double velocidad)
         // setter del atributo velocidad
         { this.velocidad = velocidad; }
+
+        public double GetVelocidadInicial()
+        // getter del atributo velocidadInicial
+        { return velocidadInicial; }
+
+        public bool HaCambiadoVelocidad()
+        // indica si la velocidad actual es distinta de la que tenia al cargarlo
+        {
+            return velocidad != velocidadInicial;
+        }
 
         public Position GetPosicionInicial()
         // getter del atributo posicionInicial

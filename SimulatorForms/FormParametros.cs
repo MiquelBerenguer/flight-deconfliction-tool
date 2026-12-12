@@ -53,7 +53,7 @@ namespace SimulatorForms
             }
             catch (FormatException)
             {
-                MessageBox.Show("La distancia de seguridad y el tiempo de ciclo tienen que ser números.");
+                MessageBox.Show("La distancia de seguridad y el tiempo de ciclo tienen que ser números (los decimales con punto, por ejemplo 0.5).");
             }
         }
 

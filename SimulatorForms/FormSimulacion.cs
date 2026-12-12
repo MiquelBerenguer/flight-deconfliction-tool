@@ -17,6 +17,7 @@ namespace SimulatorForms
         // Atributos
 
         Simulacion simulacion; // la simulacion que se muestra en el formulario
+        CompaniaList companias; // datos de contacto de las compañias, para los datos de cada vuelo
         bool[] enConflicto; // para cada vuelo, si esta en conflicto (se calcula una vez por paso)
         bool habiaConflicto; // si en el paso anterior ya habia conflicto (para pitar solo al empezar)
         bool conflictosComprobados; // si ya se ha anticipado el conflicto desde la posicion inicial
@@ -32,11 +33,12 @@ namespace SimulatorForms
 
         // Constructores
 
-        public FormSimulacion(Simulacion simulacion)
+        public FormSimulacion(Simulacion simulacion, CompaniaList companias)
         // prepara el mapa y la tabla de velocidades para los vuelos de la simulacion
         {
             InitializeComponent();
             this.simulacion = simulacion;
+            this.companias = companias;
             this.habiaConflicto = false;
             this.conflictosComprobados = false;
             this.margen = 30;
@@ -290,7 +292,14 @@ namespace SimulatorForms
                         simulacion.CambiarVelocidades(propuesta);
                         ActualizarTablaVelocidades();
                         ActualizarPantalla();
-                        MessageBox.Show("Velocidades cambiadas. Ya no se anticipa ningún conflicto.");
+
+                        DialogResult verInforme = MessageBox.Show("Velocidades cambiadas. Ya no se anticipa ningún conflicto.\n\n" +
+                            "¿Quieres ver el informe de cambios para avisar a las compañías?", "Velocidades cambiadas",
+                            MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                        if (verInforme == DialogResult.Yes)
+                        {
+                            MostrarInforme();
+                        }
                     }
                 }
             }
@@ -424,7 +433,7 @@ namespace SimulatorForms
             }
             catch (FormatException)
             {
-                MessageBox.Show("Revisa las velocidades: tienen que ser números.");
+                MessageBox.Show("Revisa las velocidades: tienen que ser números (los decimales con punto, por ejemplo 250.5).");
                 ActualizarTablaVelocidades();
             }
         }
@@ -490,7 +499,7 @@ namespace SimulatorForms
                 bool cambiada = false;
                 foreach (FlightPlan vuelo in clicados)
                 {
-                    FormInfoVuelo formInfo = new FormInfoVuelo(vuelo);
+                    FormInfoVuelo formInfo = new FormInfoVuelo(vuelo, companias.BuscarCompania(vuelo.GetEmpresa()));
                     if (formInfo.ShowDialog() == DialogResult.OK && formInfo.GetVelocidad() != vuelo.GetVelocidad())
                     {
                         nuevas[IndiceDe(vuelo)] = formInfo.GetVelocidad();
@@ -515,8 +524,22 @@ namespace SimulatorForms
         {
             // Paramos la simulacion para que los datos de la tabla no se queden atrasados
             timerSimulacion.Stop();
-            FormDatos formDatos = new FormDatos(simulacion);
+            FormDatos formDatos = new FormDatos(simulacion, companias);
             formDatos.ShowDialog();
+        }
+
+        private void MostrarInforme()
+        // abre el informe de cambios de velocidad, desde donde se puede guardar en un fichero
+        {
+            FormCambios formCambios = new FormCambios(simulacion.GetVuelos(), companias);
+            formCambios.ShowDialog();
+        }
+
+        private void btnInforme_Click(object sender, EventArgs e)
+        // muestra los cambios de velocidad hechos, con los datos de contacto de cada compañia
+        {
+            timerSimulacion.Stop();
+            MostrarInforme();
         }
 
         private void btnGuardar_Click(object sender, EventArgs e)

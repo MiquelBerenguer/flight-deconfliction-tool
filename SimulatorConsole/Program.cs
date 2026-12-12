@@ -1,4 +1,6 @@
 using System;
+using System.Globalization;
+using System.Threading;
 using FlightLib;
 
 namespace SimulatorConsole
@@ -9,6 +11,11 @@ namespace SimulatorConsole
         // version de consola: carga el fichero de vuelos, pide los parametros,
         // avisa de los conflictos y simula paso a paso hasta que todos llegan
         {
+            // Decimales siempre con punto, igual que en la version de formularios
+            CultureInfo cultura = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+            cultura.NumberFormat.NumberGroupSeparator = "";
+            Thread.CurrentThread.CurrentCulture = cultura;
+
             Console.WriteLine("Escribe el nombre del fichero de vuelos");
             string fichero = Console.ReadLine();
 

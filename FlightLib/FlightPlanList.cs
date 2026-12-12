@@ -152,6 +152,72 @@ namespace FlightLib
             escritor.Close();
         }
 
+        public List<FlightPlan> VuelosConCambios()
+        // devuelve los vuelos cuya velocidad es distinta de la que tenian al cargar el fichero
+        {
+            List<FlightPlan> cambiados = new List<FlightPlan>();
+            foreach (FlightPlan vuelo in vuelos)
+            {
+                if (vuelo.HaCambiadoVelocidad())
+                {
+                    cambiados.Add(vuelo);
+                }
+            }
+            return cambiados;
+        }
+
+        public bool UsaCompania(string nombre)
+        // indica si algun vuelo de la lista es de la compañia indicada (sin mirar mayusculas)
+        {
+            foreach (FlightPlan vuelo in vuelos)
+            {
+                if (vuelo.GetEmpresa().ToUpper() == nombre.ToUpper())
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public List<string> CompaniasNoRegistradas(CompaniaList companias)
+        // devuelve, sin repetir, las compañias de los vuelos que no estan en la lista recibida
+        {
+            List<string> noRegistradas = new List<string>();
+            foreach (FlightPlan vuelo in vuelos)
+            {
+                if (companias.BuscarCompania(vuelo.GetEmpresa()) == null && !noRegistradas.Contains(vuelo.GetEmpresa()))
+                {
+                    noRegistradas.Add(vuelo.GetEmpresa());
+                }
+            }
+            return noRegistradas;
+        }
+
+        public void GuardarCambios(string fichero, CompaniaList companias)
+        // escribe en un fichero cada cambio de velocidad con el telefono y el email de la compañia,
+        // para poder avisarla. Si la compañia no esta en la base de datos lo indica
+        {
+            StreamWriter escritor = new StreamWriter(fichero);
+            escritor.WriteLine("INFORME DE CAMBIOS DE VELOCIDAD");
+            escritor.WriteLine();
+            foreach (FlightPlan vuelo in VuelosConCambios())
+            {
+                escritor.WriteLine("Vuelo " + vuelo.GetId() + " (" + vuelo.GetEmpresa() + "): velocidad " +
+                    vuelo.GetVelocidadInicial().ToString("F2") + " -> " + vuelo.GetVelocidad().ToString("F2"));
+
+                Compania compania = companias.BuscarCompania(vuelo.GetEmpresa());
+                if (compania == null)
+                {
+                    escritor.WriteLine("    Compañía no registrada en la base de datos: sin datos de contacto");
+                }
+                else
+                {
+                    escritor.WriteLine("    Teléfono: " + compania.GetTelefono() + "    Email: " + compania.GetEmail());
+                }
+            }
+            escritor.Close();
+        }
+
         public FlightPlanList Copia()
         // devuelve una lista nueva con una copia de cada vuelo que empieza en su posicion actual.
         // Sirve para anticipar conflictos sin mover los vuelos reales

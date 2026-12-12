@@ -42,6 +42,7 @@ namespace SimulatorForms
             this.lblVelocidades = new System.Windows.Forms.Label();
             this.dgvVelocidades = new System.Windows.Forms.DataGridView();
             this.btnAplicar = new System.Windows.Forms.Button();
+            this.btnInforme = new System.Windows.Forms.Button();
             this.lblOtros = new System.Windows.Forms.Label();
             this.btnLista = new System.Windows.Forms.Button();
             this.btnGuardar = new System.Windows.Forms.Button();
@@ -188,6 +189,16 @@ namespace SimulatorForms
             this.btnAplicar.UseVisualStyleBackColor = true;
             this.btnAplicar.Click += new System.EventHandler(this.btnAplicar_Click);
             //
+            // btnInforme
+            //
+            this.btnInforme.Location = new System.Drawing.Point(789, 486);
+            this.btnInforme.Name = "btnInforme";
+            this.btnInforme.Size = new System.Drawing.Size(200, 30);
+            this.btnInforme.TabIndex = 17;
+            this.btnInforme.Text = "Informe de cambios...";
+            this.btnInforme.UseVisualStyleBackColor = true;
+            this.btnInforme.Click += new System.EventHandler(this.btnInforme_Click);
+            //
             // lblOtros
             //
             this.lblOtros.AutoSize = true;
@@ -242,6 +253,7 @@ namespace SimulatorForms
             this.Controls.Add(this.btnGuardar);
             this.Controls.Add(this.btnLista);
             this.Controls.Add(this.lblOtros);
+            this.Controls.Add(this.btnInforme);
             this.Controls.Add(this.btnAplicar);
             this.Controls.Add(this.dgvVelocidades);
             this.Controls.Add(this.lblVelocidades);
@@ -284,6 +296,7 @@ namespace SimulatorForms
         private System.Windows.Forms.Label lblVelocidades;
         private System.Windows.Forms.DataGridView dgvVelocidades;
         private System.Windows.Forms.Button btnAplicar;
+        private System.Windows.Forms.Button btnInforme;
         private System.Windows.Forms.Label lblOtros;
         private System.Windows.Forms.Button btnLista;
         private System.Windows.Forms.Button btnGuardar;

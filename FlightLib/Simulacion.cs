@@ -4,6 +4,7 @@
 // Program y los formularios solo piden datos y muestran la interfaz; llaman a esta
 // clase, pero la logica de simular no va ahi. Asi no la tengo que copiar en cada boton
 // y la consola y los forms pueden usar la misma clase.
+// Esta separacion me la sugirio Claude (IA) y la acepte por eso mismo.
 
 using System;
 using System.Collections.Generic;

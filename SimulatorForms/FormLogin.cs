@@ -17,13 +17,15 @@ namespace SimulatorForms
 
         GestionUsuarios gestion; // acceso a la base de datos de usuarios
         string usuario; // nombre del usuario que ha entrado
+        string baseDatos; // fichero de la base de datos
 
         // Constructores
 
-        public FormLogin()
-        // prepara el acceso a la base de datos (se abre al cargar el formulario)
+        public FormLogin(string baseDatos)
+        // recibe el fichero de la base de datos, que se abre al cargar el formulario
         {
             InitializeComponent();
+            this.baseDatos = baseDatos;
             gestion = new GestionUsuarios();
         }
 
@@ -36,10 +38,9 @@ namespace SimulatorForms
         private void FormLogin_Load(object sender, EventArgs e)
         // al abrir el formulario abre la base de datos, que esta junto al programa
         {
-            string fichero = Path.Combine(Application.StartupPath, "usuarios.sqlite");
-            if (!gestion.Iniciar(fichero))
+            if (!gestion.Iniciar(baseDatos))
             {
-                MessageBox.Show("No se encuentra la base de datos de usuarios:\n" + fichero +
+                MessageBox.Show("No se encuentra la base de datos:\n" + baseDatos +
                     "\n\nSin ella no se puede entrar. Comprueba que el fichero no se ha borrado ni cambiado de nombre.",
                     "Base de datos", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 btnEntrar.Enabled = false;

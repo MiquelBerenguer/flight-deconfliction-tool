@@ -47,7 +47,7 @@ namespace SimulatorForms
             // lblVelocidad
             //
             this.lblVelocidad.AutoSize = true;
-            this.lblVelocidad.Location = new System.Drawing.Point(12, 104);
+            this.lblVelocidad.Location = new System.Drawing.Point(12, 130);
             this.lblVelocidad.Name = "lblVelocidad";
             this.lblVelocidad.Size = new System.Drawing.Size(57, 13);
             this.lblVelocidad.TabIndex = 1;
@@ -55,14 +55,14 @@ namespace SimulatorForms
             //
             // txtVelocidad
             //
-            this.txtVelocidad.Location = new System.Drawing.Point(80, 101);
+            this.txtVelocidad.Location = new System.Drawing.Point(80, 127);
             this.txtVelocidad.Name = "txtVelocidad";
             this.txtVelocidad.Size = new System.Drawing.Size(100, 20);
             this.txtVelocidad.TabIndex = 2;
             //
             // btnAceptar
             //
-            this.btnAceptar.Location = new System.Drawing.Point(122, 136);
+            this.btnAceptar.Location = new System.Drawing.Point(122, 162);
             this.btnAceptar.Name = "btnAceptar";
             this.btnAceptar.Size = new System.Drawing.Size(80, 28);
             this.btnAceptar.TabIndex = 3;
@@ -72,7 +72,7 @@ namespace SimulatorForms
             //
             // btnCancelar
             //
-            this.btnCancelar.Location = new System.Drawing.Point(208, 136);
+            this.btnCancelar.Location = new System.Drawing.Point(208, 162);
             this.btnCancelar.Name = "btnCancelar";
             this.btnCancelar.Size = new System.Drawing.Size(80, 28);
             this.btnCancelar.TabIndex = 4;
@@ -86,7 +86,7 @@ namespace SimulatorForms
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.CancelButton = this.btnCancelar;
-            this.ClientSize = new System.Drawing.Size(300, 176);
+            this.ClientSize = new System.Drawing.Size(300, 202);
             this.Controls.Add(this.btnCancelar);
             this.Controls.Add(this.btnAceptar);
             this.Controls.Add(this.txtVelocidad);

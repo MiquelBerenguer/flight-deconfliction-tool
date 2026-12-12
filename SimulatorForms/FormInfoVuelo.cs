@@ -19,8 +19,9 @@ namespace SimulatorForms
 
         // Constructores
 
-        public FormInfoVuelo(FlightPlan vuelo)
-        // muestra los datos del vuelo clicado y deja cambiar su velocidad
+        public FormInfoVuelo(FlightPlan vuelo, Compania compania)
+        // muestra los datos del vuelo clicado y los de contacto de su compañia (null si no esta
+        // en la base de datos), y deja cambiar su velocidad
         {
             InitializeComponent();
 
@@ -36,7 +37,8 @@ namespace SimulatorForms
                     vuelo.GetCurrentPosition().GetY().ToString("F2") + ")\n" +
                 "Destino: (" + vuelo.GetFinalPosition().GetX().ToString("F2") + ", " +
                     vuelo.GetFinalPosition().GetY().ToString("F2") + ")\n" +
-                "Estado: " + estado;
+                "Estado: " + estado + "\n" +
+                TextoContacto(compania);
             this.Text = "Vuelo " + vuelo.GetId();
 
             velocidadOriginal = vuelo.GetVelocidad();
@@ -46,6 +48,16 @@ namespace SimulatorForms
         }
 
         // Metodos
+
+        private string TextoContacto(Compania compania)
+        // devuelve las lineas de telefono y email de la compañia, o un aviso si no esta registrada
+        {
+            if (compania == null)
+            {
+                return "Teléfono: (compañía no registrada)\nEmail: (compañía no registrada)";
+            }
+            return "Teléfono: " + compania.GetTelefono() + "\nEmail: " + compania.GetEmail();
+        }
 
         public double GetVelocidad()
         // getter del atributo velocidad
@@ -72,7 +84,7 @@ namespace SimulatorForms
             }
             catch (FormatException)
             {
-                MessageBox.Show("La velocidad tiene que ser un número.");
+                MessageBox.Show("La velocidad tiene que ser un número (los decimales con punto, por ejemplo 250.5).");
             }
         }
 

@@ -46,8 +46,11 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Compania.cs" />
+    <Compile Include="CompaniaList.cs" />
     <Compile Include="FlightPlan.cs" />
     <Compile Include="FlightPlanList.cs" />
+    <Compile Include="GestionCompanias.cs" />
     <Compile Include="GestionUsuarios.cs" />
     <Compile Include="Position.cs" />
     <Compile Include="Simulacion.cs" />

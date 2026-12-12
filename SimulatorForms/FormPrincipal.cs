@@ -15,19 +15,41 @@ namespace SimulatorForms
         // Atributos
 
         Simulacion simulacion; // vuelos cargados y parametros introducidos por el usuario
+        GestionCompanias companias; // acceso a la tabla de compañias de la base de datos
+        bool hayCompanias; // si se ha podido abrir la tabla de compañias
 
         // Constructores
 
-        public FormPrincipal(string usuario)
-        // recibe el nombre del usuario que ha entrado para mostrarlo
+        public FormPrincipal(string usuario, string baseDatos)
+        // recibe el nombre del usuario que ha entrado y el fichero de la base de datos
         {
             InitializeComponent();
             simulacion = new Simulacion();
             lblUsuario.Text = "Usuario: " + usuario;
+
+            companias = new GestionCompanias();
+            hayCompanias = companias.Iniciar(baseDatos);
+            if (!hayCompanias)
+            {
+                MessageBox.Show("No se puede leer la tabla de compañías de la base de datos:\n" + baseDatos +
+                    "\n\nLos vuelos se mostrarán sin teléfono ni email.", "Base de datos",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                companiasToolStripMenuItem.Enabled = false;
+            }
             ActualizarEstado();
         }
 
         // Metodos
+
+        private CompaniaList ListaCompanias()
+        // devuelve las compañias de la base de datos, o una lista vacia si no se ha podido abrir
+        {
+            if (hayCompanias)
+            {
+                return companias.GetLista();
+            }
+            return new CompaniaList();
+        }
 
         private void ActualizarEstado()
         // muestra si ya hay vuelos cargados y parametros introducidos
@@ -111,6 +133,19 @@ namespace SimulatorForms
                 simulacion.SetVuelos(vuelos);
                 ActualizarEstado();
                 MessageBox.Show("Se han cargado " + vuelos.Numero() + " vuelos de " + Path.GetFileName(fichero) + ".");
+                AvisarCompaniasNoRegistradas(vuelos);
+            }
+        }
+
+        private void AvisarCompaniasNoRegistradas(FlightPlanList vuelos)
+        // avisa si algun vuelo es de una compañia que no esta en la base de datos
+        {
+            List<string> noRegistradas = vuelos.CompaniasNoRegistradas(ListaCompanias());
+            if (hayCompanias && noRegistradas.Count > 0)
+            {
+                MessageBox.Show("Estas compañías no están en la base de datos: " + string.Join(", ", noRegistradas) +
+                    ".\n\nSus vuelos se mostrarán sin teléfono ni email. Puedes añadirlas en el menú Compañías.",
+                    "Compañías", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 
@@ -131,7 +166,7 @@ namespace SimulatorForms
             }
             else
             {
-                FormDatos formDatos = new FormDatos(simulacion);
+                FormDatos formDatos = new FormDatos(simulacion, ListaCompanias());
                 formDatos.ShowDialog();
             }
         }
@@ -149,10 +184,37 @@ namespace SimulatorForms
             }
             else
             {
-                FormSimulacion formSimulacion = new FormSimulacion(simulacion);
+                FormSimulacion formSimulacion = new FormSimulacion(simulacion, ListaCompanias());
                 formSimulacion.ShowDialog();
                 ActualizarEstado();
             }
+        }
+
+        private void companiasToolStripMenuItem_Click(object sender, EventArgs e)
+        // abre el formulario para ver, añadir y borrar compañias
+        {
+            FormCompanias formCompanias = new FormCompanias(companias, simulacion);
+            formCompanias.ShowDialog();
+        }
+
+        private void informeToolStripMenuItem_Click(object sender, EventArgs e)
+        // muestra los cambios de velocidad hechos, con los datos de contacto de cada compañia
+        {
+            if (!simulacion.TieneVuelos())
+            {
+                MessageBox.Show("Primero tienes que cargar un fichero de vuelos (menú Vuelos).");
+            }
+            else
+            {
+                FormCambios formCambios = new FormCambios(simulacion.GetVuelos(), ListaCompanias());
+                formCambios.ShowDialog();
+            }
+        }
+
+        private void FormPrincipal_FormClosed(object sender, FormClosedEventArgs e)
+        // al cerrar la aplicacion cerramos la base de datos
+        {
+            companias.Cerrar();
         }
 
         private void salirToolStripMenuItem_Click(object sender, EventArgs e)
