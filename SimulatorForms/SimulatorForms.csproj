@@ -51,6 +51,8 @@
   <ItemGroup>
     <Compile Include="DibujoAvion.cs" />
     <Compile Include="TirasVuelos.cs" />
+    <Compile Include="BarraAcciones.cs" />
+    <Compile Include="TarjetaVuelo.cs" />
     <Compile Include="FormCambios.cs">
       <SubType>Form</SubType>
     </Compile>
