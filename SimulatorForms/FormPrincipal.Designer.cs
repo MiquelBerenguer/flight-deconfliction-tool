@@ -58,7 +58,20 @@ namespace SimulatorForms
             this.pnlCompanias = new System.Windows.Forms.Panel();
             this.lblTextoCompanias = new System.Windows.Forms.Label();
             this.pnlParametros = new System.Windows.Forms.Panel();
-            this.lblTextoParametros = new System.Windows.Forms.Label();
+            this.lblDistancia = new System.Windows.Forms.Label();
+            this.txtDistancia = new System.Windows.Forms.TextBox();
+            this.lblExplDistancia = new System.Windows.Forms.Label();
+            this.lblErrDistancia = new System.Windows.Forms.Label();
+            this.lblSeparacion = new System.Windows.Forms.Label();
+            this.txtSeparacion = new System.Windows.Forms.TextBox();
+            this.lblExplSeparacion = new System.Windows.Forms.Label();
+            this.lblErrSeparacion = new System.Windows.Forms.Label();
+            this.lblCiclo = new System.Windows.Forms.Label();
+            this.txtCiclo = new System.Windows.Forms.TextBox();
+            this.lblExplCiclo = new System.Windows.Forms.Label();
+            this.lblErrCiclo = new System.Windows.Forms.Label();
+            this.btnGuardarParametros = new System.Windows.Forms.Button();
+            this.lblGuardado = new System.Windows.Forms.Label();
             this.menuStrip1.SuspendLayout();
             this.pnlTop.SuspendLayout();
             this.pnlTabs.SuspendLayout();
@@ -398,7 +411,20 @@ namespace SimulatorForms
             // pnlParametros
             //
             this.pnlParametros.BackColor = System.Drawing.Color.FromArgb(246, 247, 249);
-            this.pnlParametros.Controls.Add(this.lblTextoParametros);
+            this.pnlParametros.Controls.Add(this.lblDistancia);
+            this.pnlParametros.Controls.Add(this.txtDistancia);
+            this.pnlParametros.Controls.Add(this.lblExplDistancia);
+            this.pnlParametros.Controls.Add(this.lblErrDistancia);
+            this.pnlParametros.Controls.Add(this.lblSeparacion);
+            this.pnlParametros.Controls.Add(this.txtSeparacion);
+            this.pnlParametros.Controls.Add(this.lblExplSeparacion);
+            this.pnlParametros.Controls.Add(this.lblErrSeparacion);
+            this.pnlParametros.Controls.Add(this.lblCiclo);
+            this.pnlParametros.Controls.Add(this.txtCiclo);
+            this.pnlParametros.Controls.Add(this.lblExplCiclo);
+            this.pnlParametros.Controls.Add(this.lblErrCiclo);
+            this.pnlParametros.Controls.Add(this.btnGuardarParametros);
+            this.pnlParametros.Controls.Add(this.lblGuardado);
             this.pnlParametros.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlParametros.Location = new System.Drawing.Point(0, 124);
             this.pnlParametros.Name = "pnlParametros";
@@ -406,16 +432,136 @@ namespace SimulatorForms
             this.pnlParametros.TabIndex = 6;
             this.pnlParametros.Visible = false;
             //
-            // lblTextoParametros
+            // lblDistancia
             //
-            this.lblTextoParametros.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblTextoParametros.ForeColor = System.Drawing.Color.FromArgb(110, 117, 126);
-            this.lblTextoParametros.Location = new System.Drawing.Point(0, 0);
-            this.lblTextoParametros.Name = "lblTextoParametros";
-            this.lblTextoParametros.Size = new System.Drawing.Size(900, 452);
-            this.lblTextoParametros.TabIndex = 0;
-            this.lblTextoParametros.Text = "Los parámetros se introducen desde el menú Simulación > Parámetros. Esta pestaña llegará pronto.";
-            this.lblTextoParametros.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblDistancia.AutoSize = true;
+            this.lblDistancia.Location = new System.Drawing.Point(32, 28);
+            this.lblDistancia.Name = "lblDistancia";
+            this.lblDistancia.Size = new System.Drawing.Size(116, 13);
+            this.lblDistancia.TabIndex = 0;
+            this.lblDistancia.Text = "Distancia de seguridad:";
+            //
+            // txtDistancia
+            //
+            this.txtDistancia.Location = new System.Drawing.Point(32, 48);
+            this.txtDistancia.Name = "txtDistancia";
+            this.txtDistancia.Size = new System.Drawing.Size(160, 20);
+            this.txtDistancia.TabIndex = 1;
+            //
+            // lblExplDistancia
+            //
+            this.lblExplDistancia.AutoSize = true;
+            this.lblExplDistancia.ForeColor = System.Drawing.Color.FromArgb(110, 117, 126);
+            this.lblExplDistancia.Location = new System.Drawing.Point(32, 74);
+            this.lblExplDistancia.Name = "lblExplDistancia";
+            this.lblExplDistancia.Size = new System.Drawing.Size(400, 13);
+            this.lblExplDistancia.TabIndex = 2;
+            this.lblExplDistancia.Text = "Distancia mínima horizontal entre dos vuelos a niveles parecidos.";
+            //
+            // lblErrDistancia
+            //
+            this.lblErrDistancia.AutoSize = true;
+            this.lblErrDistancia.ForeColor = System.Drawing.Color.FromArgb(200, 40, 40);
+            this.lblErrDistancia.Location = new System.Drawing.Point(32, 94);
+            this.lblErrDistancia.Name = "lblErrDistancia";
+            this.lblErrDistancia.Size = new System.Drawing.Size(0, 13);
+            this.lblErrDistancia.TabIndex = 3;
+            //
+            // lblSeparacion
+            //
+            this.lblSeparacion.AutoSize = true;
+            this.lblSeparacion.Location = new System.Drawing.Point(32, 130);
+            this.lblSeparacion.Name = "lblSeparacion";
+            this.lblSeparacion.Size = new System.Drawing.Size(138, 13);
+            this.lblSeparacion.TabIndex = 4;
+            this.lblSeparacion.Text = "Separación vertical (niveles):";
+            //
+            // txtSeparacion
+            //
+            this.txtSeparacion.Location = new System.Drawing.Point(32, 150);
+            this.txtSeparacion.Name = "txtSeparacion";
+            this.txtSeparacion.Size = new System.Drawing.Size(160, 20);
+            this.txtSeparacion.TabIndex = 5;
+            //
+            // lblExplSeparacion
+            //
+            this.lblExplSeparacion.AutoSize = true;
+            this.lblExplSeparacion.ForeColor = System.Drawing.Color.FromArgb(110, 117, 126);
+            this.lblExplSeparacion.Location = new System.Drawing.Point(32, 176);
+            this.lblExplSeparacion.Name = "lblExplSeparacion";
+            this.lblExplSeparacion.Size = new System.Drawing.Size(400, 13);
+            this.lblExplSeparacion.TabIndex = 6;
+            this.lblExplSeparacion.Text = "Diferencia de nivel desde la que dos vuelos ya no están en conflicto (10 = 1000 pies).";
+            //
+            // lblErrSeparacion
+            //
+            this.lblErrSeparacion.AutoSize = true;
+            this.lblErrSeparacion.ForeColor = System.Drawing.Color.FromArgb(200, 40, 40);
+            this.lblErrSeparacion.Location = new System.Drawing.Point(32, 196);
+            this.lblErrSeparacion.Name = "lblErrSeparacion";
+            this.lblErrSeparacion.Size = new System.Drawing.Size(0, 13);
+            this.lblErrSeparacion.TabIndex = 7;
+            //
+            // lblCiclo
+            //
+            this.lblCiclo.AutoSize = true;
+            this.lblCiclo.Location = new System.Drawing.Point(32, 232);
+            this.lblCiclo.Name = "lblCiclo";
+            this.lblCiclo.Size = new System.Drawing.Size(119, 13);
+            this.lblCiclo.TabIndex = 8;
+            this.lblCiclo.Text = "Tiempo de ciclo (min):";
+            //
+            // txtCiclo
+            //
+            this.txtCiclo.Location = new System.Drawing.Point(32, 252);
+            this.txtCiclo.Name = "txtCiclo";
+            this.txtCiclo.Size = new System.Drawing.Size(160, 20);
+            this.txtCiclo.TabIndex = 9;
+            //
+            // lblExplCiclo
+            //
+            this.lblExplCiclo.AutoSize = true;
+            this.lblExplCiclo.ForeColor = System.Drawing.Color.FromArgb(110, 117, 126);
+            this.lblExplCiclo.Location = new System.Drawing.Point(32, 278);
+            this.lblExplCiclo.Name = "lblExplCiclo";
+            this.lblExplCiclo.Size = new System.Drawing.Size(400, 13);
+            this.lblExplCiclo.TabIndex = 10;
+            this.lblExplCiclo.Text = "Minutos que avanza la simulación en cada paso.";
+            //
+            // lblErrCiclo
+            //
+            this.lblErrCiclo.AutoSize = true;
+            this.lblErrCiclo.ForeColor = System.Drawing.Color.FromArgb(200, 40, 40);
+            this.lblErrCiclo.Location = new System.Drawing.Point(32, 298);
+            this.lblErrCiclo.Name = "lblErrCiclo";
+            this.lblErrCiclo.Size = new System.Drawing.Size(0, 13);
+            this.lblErrCiclo.TabIndex = 11;
+            //
+            // btnGuardarParametros
+            //
+            this.btnGuardarParametros.BackColor = System.Drawing.Color.FromArgb(33, 37, 41);
+            this.btnGuardarParametros.FlatAppearance.BorderSize = 0;
+            this.btnGuardarParametros.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnGuardarParametros.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnGuardarParametros.ForeColor = System.Drawing.Color.White;
+            this.btnGuardarParametros.Location = new System.Drawing.Point(32, 336);
+            this.btnGuardarParametros.Name = "btnGuardarParametros";
+            this.btnGuardarParametros.Size = new System.Drawing.Size(180, 36);
+            this.btnGuardarParametros.TabIndex = 12;
+            this.btnGuardarParametros.Text = "Guardar parámetros";
+            this.btnGuardarParametros.UseVisualStyleBackColor = false;
+            this.btnGuardarParametros.Click += new System.EventHandler(this.btnGuardarParametros_Click);
+            //
+            // lblGuardado
+            //
+            this.lblGuardado.AutoSize = true;
+            this.lblGuardado.ForeColor = System.Drawing.Color.FromArgb(30, 140, 70);
+            this.lblGuardado.Location = new System.Drawing.Point(228, 348);
+            this.lblGuardado.Name = "lblGuardado";
+            this.lblGuardado.Size = new System.Drawing.Size(140, 13);
+            this.lblGuardado.TabIndex = 13;
+            this.lblGuardado.Text = "Parámetros guardados.";
+            this.lblGuardado.Visible = false;
             //
             // FormPrincipal
             //
@@ -482,6 +628,19 @@ namespace SimulatorForms
         private System.Windows.Forms.Panel pnlCompanias;
         private System.Windows.Forms.Label lblTextoCompanias;
         private System.Windows.Forms.Panel pnlParametros;
-        private System.Windows.Forms.Label lblTextoParametros;
+        private System.Windows.Forms.Label lblDistancia;
+        private System.Windows.Forms.TextBox txtDistancia;
+        private System.Windows.Forms.Label lblExplDistancia;
+        private System.Windows.Forms.Label lblErrDistancia;
+        private System.Windows.Forms.Label lblSeparacion;
+        private System.Windows.Forms.TextBox txtSeparacion;
+        private System.Windows.Forms.Label lblExplSeparacion;
+        private System.Windows.Forms.Label lblErrSeparacion;
+        private System.Windows.Forms.Label lblCiclo;
+        private System.Windows.Forms.TextBox txtCiclo;
+        private System.Windows.Forms.Label lblExplCiclo;
+        private System.Windows.Forms.Label lblErrCiclo;
+        private System.Windows.Forms.Button btnGuardarParametros;
+        private System.Windows.Forms.Label lblGuardado;
     }
 }
