@@ -1,12 +1,7 @@
 using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Data.SQLite;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.IO;
-using System.Text;
 using System.Windows.Forms;
 using FlightLib;
 
@@ -419,6 +414,7 @@ namespace SimulatorForms
         // al cerrar el formulario cerramos la base de datos
         {
             reloj.Stop();
+            reloj.Dispose();
             gestion.Cerrar();
         }
     }
