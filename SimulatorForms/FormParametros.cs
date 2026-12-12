@@ -28,6 +28,8 @@ namespace SimulatorForms
                 txtDistancia.Text = simulacion.GetDistanciaSeguridad().ToString();
                 txtCiclo.Text = simulacion.GetTiempoCiclo().ToString();
             }
+            // La separacion vertical siempre tiene valor (por defecto 10 niveles)
+            txtSeparacion.Text = simulacion.GetSeparacionVertical().ToString();
         }
 
         // Metodos
@@ -39,11 +41,12 @@ namespace SimulatorForms
             {
                 double distancia = Convert.ToDouble(txtDistancia.Text);
                 double ciclo = Convert.ToDouble(txtCiclo.Text);
+                int separacion = Convert.ToInt32(txtSeparacion.Text);
 
                 // La regla de que valores son validos esta en Simulacion; aqui solo avisamos
-                if (!simulacion.SetParametros(distancia, ciclo))
+                if (!simulacion.SetParametros(distancia, ciclo, separacion))
                 {
-                    MessageBox.Show("La distancia de seguridad y el tiempo de ciclo tienen que ser mayores que 0.");
+                    MessageBox.Show("La distancia de seguridad, el tiempo de ciclo y la separación vertical tienen que ser mayores que 0.");
                 }
                 else
                 {
@@ -53,7 +56,12 @@ namespace SimulatorForms
             }
             catch (FormatException)
             {
-                MessageBox.Show("La distancia de seguridad y el tiempo de ciclo tienen que ser números (los decimales con punto, por ejemplo 0.5).");
+                MessageBox.Show("La distancia de seguridad y el tiempo de ciclo tienen que ser números (los decimales con punto, por ejemplo 0.5). " +
+                    "La separación vertical tiene que ser un número entero (por ejemplo 10).");
+            }
+            catch (OverflowException)
+            {
+                MessageBox.Show("La separación vertical es demasiado grande.");
             }
         }
 

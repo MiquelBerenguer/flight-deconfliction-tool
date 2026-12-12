@@ -18,6 +18,7 @@ namespace FlightLib
         FlightPlanList vuelos; // los vuelos que se simulan (null hasta que se carga un fichero)
         double distanciaSeguridad; // 0 hasta que el usuario la introduce
         double tiempoCiclo; // 0 hasta que el usuario lo introduce
+        int separacionVertical; // en niveles (10 = 1000 pies): dos vuelos mas juntos en nivel estan en conflicto
         double tiempoTranscurrido;
         Stack<List<Position>> pasosAnteriores; // posiciones antes de cada paso, para poder deshacerlo
 
@@ -29,6 +30,7 @@ namespace FlightLib
             this.vuelos = null;
             this.distanciaSeguridad = 0;
             this.tiempoCiclo = 0;
+            this.separacionVertical = 10;
             this.tiempoTranscurrido = 0;
             this.pasosAnteriores = new Stack<List<Position>>();
         }
@@ -47,6 +49,10 @@ namespace FlightLib
         // getter del atributo tiempoCiclo
         { return tiempoCiclo; }
 
+        public int GetSeparacionVertical()
+        // getter del atributo separacionVertical
+        { return separacionVertical; }
+
         public double GetTiempoTranscurrido()
         // getter del atributo tiempoTranscurrido
         { return tiempoTranscurrido; }
@@ -60,15 +66,22 @@ namespace FlightLib
         }
 
         public bool SetParametros(double distanciaSeguridad, double tiempoCiclo)
-        // cambia la distancia de seguridad y el tiempo de ciclo.
+        // cambia la distancia de seguridad y el tiempo de ciclo, dejando la separacion vertical como estaba
+        {
+            return SetParametros(distanciaSeguridad, tiempoCiclo, separacionVertical);
+        }
+
+        public bool SetParametros(double distanciaSeguridad, double tiempoCiclo, int separacionVertical)
+        // cambia la distancia de seguridad, el tiempo de ciclo y la separacion vertical.
         // Devuelve false (y no cambia nada) si alguno no es mayor que 0
         {
-            if (distanciaSeguridad <= 0 || tiempoCiclo <= 0)
+            if (distanciaSeguridad <= 0 || tiempoCiclo <= 0 || separacionVertical <= 0)
             {
                 return false;
             }
             this.distanciaSeguridad = distanciaSeguridad;
             this.tiempoCiclo = tiempoCiclo;
+            this.separacionVertical = separacionVertical;
 
             // Los pasos guardados se hicieron con el ciclo anterior
             pasosAnteriores.Clear();
@@ -121,13 +134,13 @@ namespace FlightLib
         public bool HayConflictoActual()
         // indica si, en la posicion actual, alguna pareja de vuelos esta en conflicto
         {
-            return vuelos.HayConflicto(distanciaSeguridad, vuelos.Numero());
+            return vuelos.HayConflicto(distanciaSeguridad, separacionVertical, vuelos.Numero());
         }
 
         public bool[] VuelosEnConflicto()
         // devuelve, para cada vuelo, si ahora mismo esta en conflicto con algun otro
         {
-            return vuelos.VuelosEnConflicto(distanciaSeguridad);
+            return vuelos.VuelosEnConflicto(distanciaSeguridad, separacionVertical);
         }
 
         public void Reiniciar()
@@ -163,6 +176,19 @@ namespace FlightLib
             return true;
         }
 
+        public bool CambiarNivel(int indice, int nivel)
+        // cambia el nivel de un vuelo y vuelve a empezar la simulacion, igual que al cambiar una velocidad.
+        // Devuelve false (y no cambia nada) si el vuelo no existe o el nivel es negativo
+        {
+            if (indice < 0 || indice >= vuelos.Numero() || nivel < 0)
+            {
+                return false;
+            }
+            vuelos.GetFlightPlan(indice).SetNivel(nivel);
+            Reiniciar();
+            return true;
+        }
+
         public List<FlightPlan> VuelosEnPunto(double x, double y, double radio)
         // devuelve una lista con los vuelos que estan a menos de "radio" del punto clicado
         // (vacia si no hay ninguno, varios si estan uno encima del otro)
@@ -194,11 +220,11 @@ namespace FlightLib
         // mueve los primeros "numero" vuelos de la copia hasta que dos entran en conflicto
         // o todos llegan. Devuelve true si ha habido conflicto
         {
-            bool conflicto = copia.HayConflicto(distanciaSeguridad, numero);
+            bool conflicto = copia.HayConflicto(distanciaSeguridad, separacionVertical, numero);
             while (!conflicto && !copia.HanLlegado(numero))
             {
                 copia.Mover(tiempoCiclo, numero);
-                conflicto = copia.HayConflicto(distanciaSeguridad, numero);
+                conflicto = copia.HayConflicto(distanciaSeguridad, separacionVertical, numero);
             }
             return conflicto;
         }
