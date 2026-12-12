@@ -29,6 +29,7 @@ namespace SimulatorForms
             simulacion = new Simulacion();
             lblControlador.Text = "Controlador: " + usuario + " ▾";
             ConfigurarTabla();
+            ConfigurarTablaCompanias();
             MostrarPestana(pnlVuelos, btnPestanaVuelos);
 
             companias = new GestionCompanias();
@@ -39,6 +40,7 @@ namespace SimulatorForms
                     "\n\nLos vuelos se mostrarán sin teléfono ni email.", "Base de datos",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 companiasToolStripMenuItem.Enabled = false;
+                btnPestanaCompanias.Enabled = false;
             }
             ActualizarEstado();
         }
@@ -65,6 +67,110 @@ namespace SimulatorForms
             dgvVuelos.Columns[3].HeaderText = "Email";
             dgvVuelos.Columns[4].HeaderText = "Velocidad";
             dgvVuelos.Columns[5].HeaderText = "Conflicto";
+        }
+
+        private void ConfigurarTablaCompanias()
+        // pone las columnas de la tabla de compañias: nombre, telefono, email y un boton Borrar en cada fila
+        {
+            dgvCompanias.Columns.Add("colNombre", "Compañía");
+            dgvCompanias.Columns["colNombre"].DataPropertyName = "Compañía";
+            dgvCompanias.Columns.Add("colTelefono", "Teléfono");
+            dgvCompanias.Columns["colTelefono"].DataPropertyName = "Teléfono";
+            dgvCompanias.Columns.Add("colEmail", "Email");
+            dgvCompanias.Columns["colEmail"].DataPropertyName = "Email";
+
+            DataGridViewButtonColumn colBorrar = new DataGridViewButtonColumn();
+            colBorrar.Name = "colBorrar";
+            colBorrar.HeaderText = "";
+            colBorrar.Text = "Borrar";
+            colBorrar.UseColumnTextForButtonValue = true;
+            dgvCompanias.Columns.Add(colBorrar);
+        }
+
+        private void MostrarCompanias()
+        // vuelve a leer las compañias de la base de datos y las pone en la tabla
+        {
+            if (!hayCompanias)
+            {
+                return;
+            }
+            DataTable dt = companias.GetCompanias();
+            dgvCompanias.DataSource = dt;
+            dgvCompanias.Visible = dt.Rows.Count > 0;
+            lblVacioCompanias.Visible = dt.Rows.Count == 0;
+        }
+
+        private void MostrarMensajeCompania(string texto, bool esError)
+        // pone el aviso debajo de la tabla de compañias: en rojo si es un error y en verde si ha salido bien
+        {
+            lblMensajeCompania.Text = texto;
+            lblMensajeCompania.ForeColor = esError ? Color.FromArgb(200, 40, 40) : Color.FromArgb(30, 140, 70);
+        }
+
+        private void btnAñadirCompania_Click(object sender, EventArgs e)
+        // comprueba los datos escritos y añade la compañia; los avisos salen en la propia pestaña
+        {
+            Compania compania = new Compania(txtNombreCompania.Text.Trim(), txtTelefonoCompania.Text.Trim(), txtEmailCompania.Text.Trim());
+
+            // Las reglas de que datos son validos estan en Compania; aqui solo mostramos el aviso
+            int resultado = compania.Validar();
+            if (resultado == -1)
+            {
+                MostrarMensajeCompania("El nombre no puede estar vacío ni tener espacios: tiene que ser igual que en el fichero de vuelos (por ejemplo AirEuropa).", true);
+                txtNombreCompania.Focus();
+            }
+            else if (resultado == -2)
+            {
+                MostrarMensajeCompania("El teléfono tiene que tener entre 9 y 15 números, sin letras ni espacios (puede empezar por +). Ejemplo: +34912345678", true);
+                txtTelefonoCompania.Focus();
+            }
+            else if (resultado == -3)
+            {
+                MostrarMensajeCompania("El email no es correcto. Ejemplo: operaciones@compania.com", true);
+                txtEmailCompania.Focus();
+            }
+            else if (!companias.Añadir(compania))
+            {
+                MostrarMensajeCompania("Ya existe una compañía llamada " + compania.GetNombre() + ".", true);
+                txtNombreCompania.Focus();
+            }
+            else
+            {
+                txtNombreCompania.Text = "";
+                txtTelefonoCompania.Text = "";
+                txtEmailCompania.Text = "";
+                MostrarMensajeCompania("Compañía " + compania.GetNombre() + " añadida.", false);
+                MostrarCompanias();
+                ActualizarEstado();
+                txtNombreCompania.Focus();
+            }
+        }
+
+        private void dgvCompanias_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        // si se pulsa el boton Borrar de una fila, borra la compañia de esa fila
+        {
+            if (e.RowIndex >= 0 && e.ColumnIndex == dgvCompanias.Columns["colBorrar"].Index)
+            {
+                BorrarCompania(Convert.ToString(dgvCompanias.Rows[e.RowIndex].Cells["colNombre"].Value));
+            }
+        }
+
+        private void BorrarCompania(string nombre)
+        // pide confirmacion y borra la compañia de la base de datos; despues actualiza las tablas
+        {
+            string pregunta = "¿Seguro que quieres borrar la compañía " + nombre + "?";
+            if (simulacion.TieneVuelos() && simulacion.GetVuelos().UsaCompania(nombre))
+            {
+                pregunta = pregunta + "\n\nHay vuelos cargados de esta compañía: se mostrarán sin teléfono ni email.";
+            }
+
+            if (MessageBox.Show(pregunta, "Borrar compañía", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                companias.Borrar(nombre);
+                MostrarMensajeCompania("Compañía " + nombre + " borrada.", false);
+                MostrarCompanias();
+                ActualizarEstado();
+            }
         }
 
         private void MostrarPestana(Panel contenido, Button pestana)
@@ -171,8 +277,9 @@ namespace SimulatorForms
         }
 
         private void btnPestanaCompanias_Click(object sender, EventArgs e)
-        // muestra la pestaña de compañias (de momento solo un texto)
+        // muestra la pestaña de compañias y vuelve a leer la tabla de la base de datos
         {
+            MostrarCompanias();
             MostrarPestana(pnlCompanias, btnPestanaCompanias);
         }
 
@@ -323,11 +430,9 @@ namespace SimulatorForms
         }
 
         private void companiasToolStripMenuItem_Click(object sender, EventArgs e)
-        // abre el formulario para ver, añadir y borrar compañias
+        // muestra la pestaña de compañias, igual que su boton
         {
-            FormCompanias formCompanias = new FormCompanias(companias, simulacion);
-            formCompanias.ShowDialog();
-            ActualizarEstado();
+            btnPestanaCompanias_Click(sender, e);
         }
 
         private void informeToolStripMenuItem_Click(object sender, EventArgs e)

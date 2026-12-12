@@ -56,7 +56,17 @@ namespace SimulatorForms
             this.btnCargar = new System.Windows.Forms.Button();
             this.btnAbrirSimulacion = new System.Windows.Forms.Button();
             this.pnlCompanias = new System.Windows.Forms.Panel();
-            this.lblTextoCompanias = new System.Windows.Forms.Label();
+            this.dgvCompanias = new System.Windows.Forms.DataGridView();
+            this.lblVacioCompanias = new System.Windows.Forms.Label();
+            this.lblMensajeCompania = new System.Windows.Forms.Label();
+            this.pnlCompaniasBarra = new System.Windows.Forms.Panel();
+            this.lblNombreCompania = new System.Windows.Forms.Label();
+            this.txtNombreCompania = new System.Windows.Forms.TextBox();
+            this.lblTelefonoCompania = new System.Windows.Forms.Label();
+            this.txtTelefonoCompania = new System.Windows.Forms.TextBox();
+            this.lblEmailCompania = new System.Windows.Forms.Label();
+            this.txtEmailCompania = new System.Windows.Forms.TextBox();
+            this.btnAñadirCompania = new System.Windows.Forms.Button();
             this.pnlParametros = new System.Windows.Forms.Panel();
             this.lblTextoParametros = new System.Windows.Forms.Label();
             this.menuStrip1.SuspendLayout();
@@ -65,6 +75,8 @@ namespace SimulatorForms
             this.pnlVuelos.SuspendLayout();
             this.pnlBarra.SuspendLayout();
             this.pnlCompanias.SuspendLayout();
+            this.pnlCompaniasBarra.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvCompanias)).BeginInit();
             this.pnlParametros.SuspendLayout();
             this.SuspendLayout();
             //
@@ -376,7 +388,10 @@ namespace SimulatorForms
             // pnlCompanias
             //
             this.pnlCompanias.BackColor = System.Drawing.Color.FromArgb(246, 247, 249);
-            this.pnlCompanias.Controls.Add(this.lblTextoCompanias);
+            this.pnlCompanias.Controls.Add(this.dgvCompanias);
+            this.pnlCompanias.Controls.Add(this.lblVacioCompanias);
+            this.pnlCompanias.Controls.Add(this.lblMensajeCompania);
+            this.pnlCompanias.Controls.Add(this.pnlCompaniasBarra);
             this.pnlCompanias.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlCompanias.Location = new System.Drawing.Point(0, 124);
             this.pnlCompanias.Name = "pnlCompanias";
@@ -384,16 +399,146 @@ namespace SimulatorForms
             this.pnlCompanias.TabIndex = 5;
             this.pnlCompanias.Visible = false;
             //
-            // lblTextoCompanias
+            // dgvCompanias
             //
-            this.lblTextoCompanias.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.lblTextoCompanias.ForeColor = System.Drawing.Color.FromArgb(110, 117, 126);
-            this.lblTextoCompanias.Location = new System.Drawing.Point(0, 0);
-            this.lblTextoCompanias.Name = "lblTextoCompanias";
-            this.lblTextoCompanias.Size = new System.Drawing.Size(900, 452);
-            this.lblTextoCompanias.TabIndex = 0;
-            this.lblTextoCompanias.Text = "Las compañías se gestionan desde el menú Compañías. Esta pestaña llegará pronto.";
-            this.lblTextoCompanias.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.dgvCompanias.AllowUserToAddRows = false;
+            this.dgvCompanias.AllowUserToDeleteRows = false;
+            this.dgvCompanias.AllowUserToResizeRows = false;
+            this.dgvCompanias.AutoGenerateColumns = false;
+            this.dgvCompanias.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvCompanias.BackgroundColor = System.Drawing.Color.White;
+            this.dgvCompanias.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.dgvCompanias.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
+            this.dgvCompanias.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            this.dgvCompanias.ColumnHeadersHeight = 34;
+            this.dgvCompanias.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            this.dgvCompanias.ColumnHeadersDefaultCellStyle.BackColor = System.Drawing.Color.FromArgb(238, 241, 245);
+            this.dgvCompanias.ColumnHeadersDefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.dgvCompanias.ColumnHeadersDefaultCellStyle.ForeColor = System.Drawing.Color.FromArgb(73, 80, 87);
+            this.dgvCompanias.DefaultCellStyle.BackColor = System.Drawing.Color.White;
+            this.dgvCompanias.DefaultCellStyle.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.dgvCompanias.DefaultCellStyle.ForeColor = System.Drawing.Color.FromArgb(33, 37, 41);
+            this.dgvCompanias.DefaultCellStyle.SelectionBackColor = System.Drawing.Color.FromArgb(219, 234, 254);
+            this.dgvCompanias.DefaultCellStyle.SelectionForeColor = System.Drawing.Color.FromArgb(33, 37, 41);
+            this.dgvCompanias.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvCompanias.EnableHeadersVisualStyles = false;
+            this.dgvCompanias.GridColor = System.Drawing.Color.FromArgb(233, 236, 239);
+            this.dgvCompanias.Location = new System.Drawing.Point(0, 64);
+            this.dgvCompanias.MultiSelect = false;
+            this.dgvCompanias.Name = "dgvCompanias";
+            this.dgvCompanias.ReadOnly = true;
+            this.dgvCompanias.RowHeadersVisible = false;
+            this.dgvCompanias.RowTemplate.Height = 30;
+            this.dgvCompanias.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvCompanias.TabIndex = 1;
+            this.dgvCompanias.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvCompanias_CellContentClick);
+            //
+            // lblVacioCompanias
+            //
+            this.lblVacioCompanias.BackColor = System.Drawing.Color.White;
+            this.lblVacioCompanias.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblVacioCompanias.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblVacioCompanias.ForeColor = System.Drawing.Color.FromArgb(110, 117, 126);
+            this.lblVacioCompanias.Location = new System.Drawing.Point(0, 64);
+            this.lblVacioCompanias.Name = "lblVacioCompanias";
+            this.lblVacioCompanias.Size = new System.Drawing.Size(900, 365);
+            this.lblVacioCompanias.TabIndex = 2;
+            this.lblVacioCompanias.Text = "Todavía no hay compañías. Añade la primera arriba.";
+            this.lblVacioCompanias.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            //
+            // lblMensajeCompania
+            //
+            this.lblMensajeCompania.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.lblMensajeCompania.ForeColor = System.Drawing.Color.FromArgb(110, 117, 126);
+            this.lblMensajeCompania.Location = new System.Drawing.Point(0, 429);
+            this.lblMensajeCompania.Name = "lblMensajeCompania";
+            this.lblMensajeCompania.Padding = new System.Windows.Forms.Padding(16, 6, 0, 0);
+            this.lblMensajeCompania.Size = new System.Drawing.Size(900, 23);
+            this.lblMensajeCompania.TabIndex = 3;
+            //
+            // pnlCompaniasBarra
+            //
+            this.pnlCompaniasBarra.Controls.Add(this.lblNombreCompania);
+            this.pnlCompaniasBarra.Controls.Add(this.txtNombreCompania);
+            this.pnlCompaniasBarra.Controls.Add(this.lblTelefonoCompania);
+            this.pnlCompaniasBarra.Controls.Add(this.txtTelefonoCompania);
+            this.pnlCompaniasBarra.Controls.Add(this.lblEmailCompania);
+            this.pnlCompaniasBarra.Controls.Add(this.txtEmailCompania);
+            this.pnlCompaniasBarra.Controls.Add(this.btnAñadirCompania);
+            this.pnlCompaniasBarra.Dock = System.Windows.Forms.DockStyle.Top;
+            this.pnlCompaniasBarra.Location = new System.Drawing.Point(0, 0);
+            this.pnlCompaniasBarra.Name = "pnlCompaniasBarra";
+            this.pnlCompaniasBarra.Size = new System.Drawing.Size(900, 64);
+            this.pnlCompaniasBarra.TabIndex = 0;
+            //
+            // lblNombreCompania
+            //
+            this.lblNombreCompania.AutoSize = true;
+            this.lblNombreCompania.ForeColor = System.Drawing.Color.FromArgb(110, 117, 126);
+            this.lblNombreCompania.Location = new System.Drawing.Point(16, 6);
+            this.lblNombreCompania.Name = "lblNombreCompania";
+            this.lblNombreCompania.Size = new System.Drawing.Size(55, 15);
+            this.lblNombreCompania.TabIndex = 0;
+            this.lblNombreCompania.Text = "Compañía";
+            //
+            // txtNombreCompania
+            //
+            this.txtNombreCompania.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtNombreCompania.Location = new System.Drawing.Point(16, 26);
+            this.txtNombreCompania.Name = "txtNombreCompania";
+            this.txtNombreCompania.Size = new System.Drawing.Size(170, 23);
+            this.txtNombreCompania.TabIndex = 1;
+            //
+            // lblTelefonoCompania
+            //
+            this.lblTelefonoCompania.AutoSize = true;
+            this.lblTelefonoCompania.ForeColor = System.Drawing.Color.FromArgb(110, 117, 126);
+            this.lblTelefonoCompania.Location = new System.Drawing.Point(202, 6);
+            this.lblTelefonoCompania.Name = "lblTelefonoCompania";
+            this.lblTelefonoCompania.Size = new System.Drawing.Size(55, 15);
+            this.lblTelefonoCompania.TabIndex = 2;
+            this.lblTelefonoCompania.Text = "Teléfono";
+            //
+            // txtTelefonoCompania
+            //
+            this.txtTelefonoCompania.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtTelefonoCompania.Location = new System.Drawing.Point(202, 26);
+            this.txtTelefonoCompania.Name = "txtTelefonoCompania";
+            this.txtTelefonoCompania.Size = new System.Drawing.Size(150, 23);
+            this.txtTelefonoCompania.TabIndex = 3;
+            //
+            // lblEmailCompania
+            //
+            this.lblEmailCompania.AutoSize = true;
+            this.lblEmailCompania.ForeColor = System.Drawing.Color.FromArgb(110, 117, 126);
+            this.lblEmailCompania.Location = new System.Drawing.Point(368, 6);
+            this.lblEmailCompania.Name = "lblEmailCompania";
+            this.lblEmailCompania.Size = new System.Drawing.Size(36, 15);
+            this.lblEmailCompania.TabIndex = 4;
+            this.lblEmailCompania.Text = "Email";
+            //
+            // txtEmailCompania
+            //
+            this.txtEmailCompania.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtEmailCompania.Location = new System.Drawing.Point(368, 26);
+            this.txtEmailCompania.Name = "txtEmailCompania";
+            this.txtEmailCompania.Size = new System.Drawing.Size(230, 23);
+            this.txtEmailCompania.TabIndex = 5;
+            //
+            // btnAñadirCompania
+            //
+            this.btnAñadirCompania.BackColor = System.Drawing.Color.FromArgb(33, 37, 41);
+            this.btnAñadirCompania.FlatAppearance.BorderSize = 0;
+            this.btnAñadirCompania.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAñadirCompania.Font = new System.Drawing.Font("Segoe UI", 9.75F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnAñadirCompania.ForeColor = System.Drawing.Color.White;
+            this.btnAñadirCompania.Location = new System.Drawing.Point(708, 14);
+            this.btnAñadirCompania.Name = "btnAñadirCompania";
+            this.btnAñadirCompania.Size = new System.Drawing.Size(176, 36);
+            this.btnAñadirCompania.TabIndex = 6;
+            this.btnAñadirCompania.Text = "Añadir compañía";
+            this.btnAñadirCompania.UseVisualStyleBackColor = false;
+            this.btnAñadirCompania.Click += new System.EventHandler(this.btnAñadirCompania_Click);
             //
             // pnlParametros
             //
@@ -443,7 +588,11 @@ namespace SimulatorForms
             this.pnlTabs.ResumeLayout(false);
             this.pnlVuelos.ResumeLayout(false);
             this.pnlBarra.ResumeLayout(false);
+            this.pnlCompaniasBarra.ResumeLayout(false);
+            this.pnlCompaniasBarra.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvCompanias)).EndInit();
             this.pnlCompanias.ResumeLayout(false);
+            this.pnlCompanias.PerformLayout();
             this.pnlParametros.ResumeLayout(false);
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -480,7 +629,17 @@ namespace SimulatorForms
         private System.Windows.Forms.Button btnCargar;
         private System.Windows.Forms.Button btnAbrirSimulacion;
         private System.Windows.Forms.Panel pnlCompanias;
-        private System.Windows.Forms.Label lblTextoCompanias;
+        private System.Windows.Forms.DataGridView dgvCompanias;
+        private System.Windows.Forms.Label lblVacioCompanias;
+        private System.Windows.Forms.Label lblMensajeCompania;
+        private System.Windows.Forms.Panel pnlCompaniasBarra;
+        private System.Windows.Forms.Label lblNombreCompania;
+        private System.Windows.Forms.TextBox txtNombreCompania;
+        private System.Windows.Forms.Label lblTelefonoCompania;
+        private System.Windows.Forms.TextBox txtTelefonoCompania;
+        private System.Windows.Forms.Label lblEmailCompania;
+        private System.Windows.Forms.TextBox txtEmailCompania;
+        private System.Windows.Forms.Button btnAñadirCompania;
         private System.Windows.Forms.Panel pnlParametros;
         private System.Windows.Forms.Label lblTextoParametros;
     }
