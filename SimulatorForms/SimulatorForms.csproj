@@ -110,6 +110,9 @@
     <Compile Include="FormSimulacion.Designer.cs">
       <DependentUpon>FormSimulacion.cs</DependentUpon>
     </Compile>
+    <Compile Include="PanelVista.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
