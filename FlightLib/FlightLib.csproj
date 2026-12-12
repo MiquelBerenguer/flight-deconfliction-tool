@@ -53,6 +53,7 @@
     <Compile Include="GestionCompanias.cs" />
     <Compile Include="GestionUsuarios.cs" />
     <Compile Include="Position.cs" />
+    <Compile Include="Proyeccion3D.cs" />
     <Compile Include="Simulacion.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
