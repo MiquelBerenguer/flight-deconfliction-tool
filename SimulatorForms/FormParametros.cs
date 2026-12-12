@@ -59,6 +59,10 @@ namespace SimulatorForms
                 MessageBox.Show("La distancia de seguridad y el tiempo de ciclo tienen que ser números (los decimales con punto, por ejemplo 0.5). " +
                     "La separación vertical tiene que ser un número entero (por ejemplo 10).");
             }
+            catch (OverflowException)
+            {
+                MessageBox.Show("La separación vertical es demasiado grande.");
+            }
         }
 
         private void btnCancelar_Click(object sender, EventArgs e)
