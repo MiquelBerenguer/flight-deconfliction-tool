@@ -50,20 +50,22 @@ namespace SimulatorForms
 
             CalcularEscala();
 
-            // Tabla de velocidades: el vuelo y la compañia no se pueden tocar, la velocidad si
-            dgvVelocidades.ColumnCount = 3;
+            // Tabla de velocidades: el vuelo, la compañia y el nivel no se pueden tocar, la velocidad si
+            dgvVelocidades.ColumnCount = 4;
             dgvVelocidades.Columns[0].HeaderText = "Vuelo";
             dgvVelocidades.Columns[0].ReadOnly = true;
             dgvVelocidades.Columns[1].HeaderText = "Compañía";
             dgvVelocidades.Columns[1].ReadOnly = true;
             dgvVelocidades.Columns[2].HeaderText = "Velocidad";
+            dgvVelocidades.Columns[3].HeaderText = "Nivel";
+            dgvVelocidades.Columns[3].ReadOnly = true;
 
             // Una fila por vuelo, en el mismo orden que la lista
             FlightPlanList vuelos = simulacion.GetVuelos();
             int i = 0;
             while (i < vuelos.Numero())
             {
-                dgvVelocidades.Rows.Add(vuelos.GetFlightPlan(i).GetId(), vuelos.GetFlightPlan(i).GetEmpresa(), "");
+                dgvVelocidades.Rows.Add(vuelos.GetFlightPlan(i).GetId(), vuelos.GetFlightPlan(i).GetEmpresa(), "", "");
                 i++;
             }
             ActualizarTablaVelocidades();
@@ -234,6 +236,38 @@ namespace SimulatorForms
             return velocidades;
         }
 
+        private int[] NivelesActuales()
+        // devuelve el nivel que tiene ahora cada vuelo, en el orden de la lista
+        {
+            FlightPlanList vuelos = simulacion.GetVuelos();
+            int[] niveles = new int[vuelos.Numero()];
+            int i = 0;
+            while (i < vuelos.Numero())
+            {
+                niveles[i] = vuelos.GetFlightPlan(i).GetNivel();
+                i++;
+            }
+            return niveles;
+        }
+
+        private string TextoNiveles(int[] antes, int[] despues)
+        // devuelve una linea "vuelo: FLantes -> FLdespues" por cada vuelo cuyo nivel cambia (vacio si ninguno)
+        {
+            FlightPlanList vuelos = simulacion.GetVuelos();
+            string texto = "";
+            int i = 0;
+            while (i < antes.Length)
+            {
+                if (antes[i] != despues[i])
+                {
+                    texto = texto + vuelos.GetFlightPlan(i).GetId() + ": FL" + antes[i] +
+                        " -> FL" + despues[i] + "\n";
+                }
+                i++;
+            }
+            return texto;
+        }
+
         private string TextoCambios(double[] antes, double[] despues)
         // devuelve una linea "vuelo: antes -> despues" por cada vuelo cuya velocidad cambia
         {
@@ -383,7 +417,7 @@ namespace SimulatorForms
         }
 
         private void ActualizarTablaVelocidades()
-        // pone en la tabla la velocidad que tiene ahora cada vuelo.
+        // pone en la tabla la velocidad y el nivel que tiene ahora cada vuelo.
         // No se llama en cada tick del timer, si no borraria lo que el usuario esta escribiendo
         {
             FlightPlanList vuelos = simulacion.GetVuelos();
@@ -391,6 +425,7 @@ namespace SimulatorForms
             while (i < vuelos.Numero())
             {
                 dgvVelocidades.Rows[i].Cells[2].Value = vuelos.GetFlightPlan(i).GetVelocidad().ToString("F2");
+                dgvVelocidades.Rows[i].Cells[3].Value = "FL" + vuelos.GetFlightPlan(i).GetNivel();
                 i++;
             }
         }
@@ -429,7 +464,7 @@ namespace SimulatorForms
                     nuevas[i] = LeerVelocidadTabla(i);
                     i++;
                 }
-                AplicarVelocidades(nuevas);
+                AplicarCambios(nuevas, NivelesActuales());
             }
             catch (FormatException)
             {
@@ -438,12 +473,13 @@ namespace SimulatorForms
             }
         }
 
-        private void AplicarVelocidades(double[] nuevas)
-        // cambia las velocidades, vuelve a empezar desde el principio, avisa al usuario
+        private void AplicarCambios(double[] nuevas, int[] nuevosNiveles)
+        // cambia las velocidades y los niveles, vuelve a empezar desde el principio, avisa al usuario
         // y, cuando cierra el mensaje, arranca la simulacion igual que el boton Iniciar.
         // Lo usan la tabla (btnAplicar) y el clic en un avion
         {
             double[] antes = VelocidadesActuales();
+            int[] nivelesAntes = NivelesActuales();
 
             // La regla de que velocidades son validas esta en Simulacion; aqui solo avisamos
             if (!simulacion.CambiarVelocidades(nuevas))
@@ -453,13 +489,21 @@ namespace SimulatorForms
             }
             else
             {
-                // CambiarVelocidades ya ha devuelto los vuelos al principio
+                // CambiarVelocidades ya ha devuelto los vuelos al principio.
+                // Los niveles ya los ha validado FormInfoVuelo (0 o mayor)
+                int i = 0;
+                while (i < nuevosNiveles.Length)
+                {
+                    simulacion.CambiarNivel(i, nuevosNiveles[i]);
+                    i++;
+                }
+
                 ActualizarTablaVelocidades();
                 conflictosComprobados = false;
                 ActualizarPantalla();
 
-                MessageBox.Show("Velocidades cambiadas. La simulación vuelve a empezar desde el principio.\n\n" +
-                    TextoCambios(antes, nuevas), "Velocidades cambiadas");
+                MessageBox.Show("Cambios aplicados. La simulación vuelve a empezar desde el principio.\n\n" +
+                    TextoCambios(antes, nuevas) + TextoNiveles(nivelesAntes, nuevosNiveles), "Cambios aplicados");
 
                 // Al pulsar Aceptar seguimos igual que con el boton Iniciar
                 IniciarSimulacion();
@@ -496,20 +540,26 @@ namespace SimulatorForms
 
                 // Primero recogemos lo que escriba en cada ventana y al final lo aplicamos una sola vez
                 double[] nuevas = VelocidadesActuales();
+                int[] nuevosNiveles = NivelesActuales();
                 bool cambiada = false;
                 foreach (FlightPlan vuelo in clicados)
                 {
                     FormInfoVuelo formInfo = new FormInfoVuelo(vuelo, companias.BuscarCompania(vuelo.GetEmpresa()));
-                    if (formInfo.ShowDialog() == DialogResult.OK && formInfo.GetVelocidad() != vuelo.GetVelocidad())
+                    if (formInfo.ShowDialog() == DialogResult.OK)
                     {
-                        nuevas[IndiceDe(vuelo)] = formInfo.GetVelocidad();
-                        cambiada = true;
+                        int indice = IndiceDe(vuelo);
+                        nuevas[indice] = formInfo.GetVelocidad();
+                        nuevosNiveles[indice] = formInfo.GetNivel();
+                        if (formInfo.GetVelocidad() != vuelo.GetVelocidad() || formInfo.GetNivel() != vuelo.GetNivel())
+                        {
+                            cambiada = true;
+                        }
                     }
                 }
 
                 if (cambiada)
                 {
-                    AplicarVelocidades(nuevas);
+                    AplicarCambios(nuevas, nuevosNiveles);
                 }
                 else if (estabaEnMarcha)
                 {
