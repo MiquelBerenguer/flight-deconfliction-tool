@@ -91,9 +91,9 @@ namespace SimulatorForms
             lblGuardado.Visible = false;
 
             bool correcto = true;
-            if (!double.TryParse(txtDistancia.Text, out distancia) || distancia <= 0)
+            if (!double.TryParse(txtDistancia.Text.Replace(',', '.'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out distancia) || distancia <= 0)
             {
-                lblErrDistancia.Text = "Escribe un número mayor que 0 (decimales con punto, por ejemplo 0.5).";
+                lblErrDistancia.Text = "Escribe un número mayor que 0 (decimales con punto o coma, por ejemplo 0.5).";
                 correcto = false;
             }
             if (!int.TryParse(txtSeparacion.Text, out separacion) || separacion <= 0)
@@ -101,9 +101,9 @@ namespace SimulatorForms
                 lblErrSeparacion.Text = "Escribe un número entero mayor que 0 (por ejemplo 10).";
                 correcto = false;
             }
-            if (!double.TryParse(txtCiclo.Text, out ciclo) || ciclo <= 0)
+            if (!double.TryParse(txtCiclo.Text.Replace(',', '.'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out ciclo) || ciclo <= 0)
             {
-                lblErrCiclo.Text = "Escribe un número mayor que 0 (decimales con punto, por ejemplo 0.5).";
+                lblErrCiclo.Text = "Escribe un número mayor que 0 (decimales con punto o coma, por ejemplo 0.5).";
                 correcto = false;
             }
             return correcto;
