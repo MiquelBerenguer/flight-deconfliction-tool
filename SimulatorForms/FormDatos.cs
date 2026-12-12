@@ -25,16 +25,17 @@ namespace SimulatorForms
             this.simulacion = simulacion;
             this.companias = companias;
 
-            dgvVuelos.ColumnCount = 9;
+            dgvVuelos.ColumnCount = 10;
             dgvVuelos.Columns[0].HeaderText = "Vuelo";
             dgvVuelos.Columns[1].HeaderText = "Compañía";
             dgvVuelos.Columns[2].HeaderText = "Velocidad";
-            dgvVuelos.Columns[3].HeaderText = "Posición actual";
-            dgvVuelos.Columns[4].HeaderText = "Origen";
-            dgvVuelos.Columns[5].HeaderText = "Destino";
-            dgvVuelos.Columns[6].HeaderText = "Estado";
-            dgvVuelos.Columns[7].HeaderText = "Teléfono";
-            dgvVuelos.Columns[8].HeaderText = "Email";
+            dgvVuelos.Columns[3].HeaderText = "Nivel";
+            dgvVuelos.Columns[4].HeaderText = "Posición actual";
+            dgvVuelos.Columns[5].HeaderText = "Origen";
+            dgvVuelos.Columns[6].HeaderText = "Destino";
+            dgvVuelos.Columns[7].HeaderText = "Estado";
+            dgvVuelos.Columns[8].HeaderText = "Teléfono";
+            dgvVuelos.Columns[9].HeaderText = "Email";
 
             FlightPlanList vuelos = simulacion.GetVuelos();
             int i = 0;
@@ -72,7 +73,7 @@ namespace SimulatorForms
             }
 
             dgvVuelos.Rows.Add(vuelo.GetId(), vuelo.GetEmpresa(), vuelo.GetVelocidad().ToString("F2"),
-                TextoPosicion(vuelo.GetCurrentPosition()), TextoPosicion(vuelo.GetPosicionInicial()),
+                "FL" + vuelo.GetNivel(), TextoPosicion(vuelo.GetCurrentPosition()), TextoPosicion(vuelo.GetPosicionInicial()),
                 TextoPosicion(vuelo.GetFinalPosition()), estado, telefono, email);
         }
 

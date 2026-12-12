@@ -123,9 +123,10 @@ namespace SimulatorForms
             else if (resultado > 0)
             {
                 MessageBox.Show("Error en la línea " + resultado + " del fichero.\n\n" +
-                    "Cada línea tiene que ser: ID Compañía X0 Y0 X1 Y1 Velocidad\n" +
+                    "Cada línea tiene que ser: ID Compañía X0 Y0 X1 Y1 Velocidad [Nivel]\n" +
                     "separados por un espacio, con números en las posiciones y la velocidad, " +
-                    "velocidad mayor que 0, origen distinto del destino y sin identificadores repetidos.",
+                    "velocidad mayor que 0, nivel entero 0 o mayor (si no se pone, FL300), " +
+                    "origen distinto del destino y sin identificadores repetidos.",
                     "Error en el fichero", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             else
