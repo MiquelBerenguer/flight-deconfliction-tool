@@ -313,5 +313,82 @@ namespace FlightLib
             }
             return ConflictoFuturo(copia, numero);
         }
+
+        public int[] RecomendarNiveles()
+        // propone un nivel para cada vuelo de manera que no haya ningun conflicto, con el cambio mas pequeño.
+        // Igual que RecomendarVelocidades: vuelo a vuelo, sin mover los vuelos reales.
+        // Devuelve los niveles propuestos, o null si no se encuentra solucion
+        {
+            int n = vuelos.Numero();
+            int[] propuesta = new int[n];
+            int i = 0;
+            while (i < n)
+            {
+                propuesta[i] = vuelos.GetFlightPlan(i).GetNivel();
+                i++;
+            }
+
+            FlightPlanList copia = vuelos.Copia();
+            bool posible = true;
+            int j = 1;
+            while (posible && j < n)
+            {
+                if (ConflictoConNiveles(copia, propuesta, j + 1))
+                {
+                    posible = BuscarNivel(copia, propuesta, j);
+                }
+                j++;
+            }
+
+            if (!posible)
+            {
+                return null;
+            }
+            return propuesta;
+        }
+
+        private bool BuscarNivel(FlightPlanList copia, int[] propuesta, int j)
+        // prueba niveles a 10, 20, 30... por debajo y por encima del suyo (1 nivel = 100 pies, 10 = 1000 pies).
+        // No baja de FL0. Devuelve true si encuentra uno sin conflicto (y lo deja en propuesta[j])
+        {
+            int original = propuesta[j];
+            bool encontrada = false;
+            int i = 1;
+
+            while (!encontrada && i <= 30)
+            {
+                if (original - i * 10 >= 0)
+                {
+                    propuesta[j] = original - i * 10;
+                    encontrada = !ConflictoConNiveles(copia, propuesta, j + 1);
+                }
+                if (!encontrada)
+                {
+                    propuesta[j] = original + i * 10;
+                    encontrada = !ConflictoConNiveles(copia, propuesta, j + 1);
+                }
+                i++;
+            }
+
+            if (!encontrada)
+            {
+                propuesta[j] = original;
+            }
+            return encontrada;
+        }
+
+        private bool ConflictoConNiveles(FlightPlanList copia, int[] niveles, int numero)
+        // pone a los primeros "numero" vuelos de la copia los niveles indicados, los devuelve a su
+        // posicion inicial y dice si entre ellos habra algun conflicto
+        {
+            int i = 0;
+            while (i < numero)
+            {
+                copia.GetFlightPlan(i).SetNivel(niveles[i]);
+                copia.GetFlightPlan(i).Reiniciar();
+                i++;
+            }
+            return ConflictoFuturo(copia, numero);
+        }
     }
 }
