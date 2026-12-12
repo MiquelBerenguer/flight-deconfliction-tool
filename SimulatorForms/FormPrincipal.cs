@@ -17,6 +17,7 @@ namespace SimulatorForms
         Simulacion simulacion; // vuelos cargados y parametros introducidos por el usuario
         GestionCompanias companias; // acceso a la tabla de compañias de la base de datos
         bool hayCompanias; // si se ha podido abrir la tabla de compañias
+        bool cerrarSesion; // true si el controlador ha pulsado Cerrar sesión (vuelve al login)
 
         // Constructores
 
@@ -24,8 +25,11 @@ namespace SimulatorForms
         // recibe el nombre del usuario que ha entrado y el fichero de la base de datos
         {
             InitializeComponent();
+            this.DoubleBuffered = true;
             simulacion = new Simulacion();
-            lblUsuario.Text = "Usuario: " + usuario;
+            lblControlador.Text = "Controlador: " + usuario + " ▾";
+            ConfigurarTabla();
+            MostrarPestana(pnlVuelos, btnPestanaVuelos);
 
             companias = new GestionCompanias();
             hayCompanias = companias.Iniciar(baseDatos);
@@ -51,28 +55,155 @@ namespace SimulatorForms
             return new CompaniaList();
         }
 
-        private void ActualizarEstado()
-        // muestra si ya hay vuelos cargados y parametros introducidos
+        private void ConfigurarTabla()
+        // pone los titulos de las columnas de la tabla de vuelos
         {
-            if (simulacion.TieneVuelos())
-            {
-                lblVuelos.Text = "Vuelos cargados: " + simulacion.GetVuelos().Numero();
-            }
-            else
-            {
-                lblVuelos.Text = "Vuelos cargados: ninguno";
-            }
+            dgvVuelos.ColumnCount = 6;
+            dgvVuelos.Columns[0].HeaderText = "Vuelo";
+            dgvVuelos.Columns[1].HeaderText = "Compañía";
+            dgvVuelos.Columns[2].HeaderText = "Teléfono";
+            dgvVuelos.Columns[3].HeaderText = "Email";
+            dgvVuelos.Columns[4].HeaderText = "Velocidad";
+            dgvVuelos.Columns[5].HeaderText = "Conflicto";
+        }
 
-            if (simulacion.TieneParametros())
+        private void MostrarPestana(Panel contenido, Button pestana)
+        // muestra solo el contenido de la pestaña elegida y pone la linea azul debajo de su nombre
+        {
+            pnlVuelos.Visible = (contenido == pnlVuelos);
+            pnlCompanias.Visible = (contenido == pnlCompanias);
+            pnlParametros.Visible = (contenido == pnlParametros);
+            pnlLinea.Location = new Point(pestana.Left + 16, pnlTabs.Height - 3);
+            pnlLinea.Width = pestana.Width - 32;
+        }
+
+        private void ActualizarEstado()
+        // refresca la pestaña de vuelos: la tabla, el boton de simular y el aviso de lo que falta
+        {
+            RellenarTabla();
+
+            bool hayVuelos = simulacion.TieneVuelos();
+            bool hayParametros = simulacion.TieneParametros();
+            lblVacio.Visible = !hayVuelos;
+            dgvVuelos.Visible = hayVuelos;
+            btnAbrirSimulacion.Enabled = hayVuelos && hayParametros;
+
+            if (!hayVuelos)
             {
-                lblParametros.Text = "Distancia de seguridad: " + simulacion.GetDistanciaSeguridad() +
-                    "     Tiempo de ciclo: " + simulacion.GetTiempoCiclo() + " min";
+                lblAviso.Text = "Falta cargar el fichero de vuelos.";
+            }
+            else if (!hayParametros)
+            {
+                lblAviso.Text = "Falta introducir los parámetros (menú Simulación > Parámetros).";
             }
             else
             {
-                lblParametros.Text = "Parámetros: sin introducir";
+                lblAviso.Text = "Todo listo: pulsa Abrir simulación.";
             }
         }
+
+        private void RellenarTabla()
+        // pone una fila por cada vuelo; si ya hay parametros, marca los que estan en conflicto
+        {
+            dgvVuelos.Rows.Clear();
+            if (simulacion.TieneVuelos())
+            {
+                FlightPlanList vuelos = simulacion.GetVuelos();
+                CompaniaList lista = ListaCompanias();
+                bool[] enConflicto = null;
+                if (simulacion.TieneParametros())
+                {
+                    enConflicto = simulacion.VuelosEnConflicto();
+                }
+                int i = 0;
+                while (i < vuelos.Numero())
+                {
+                    AgregarFila(vuelos.GetFlightPlan(i), lista, enConflicto, i);
+                    i++;
+                }
+            }
+        }
+
+        private void AgregarFila(FlightPlan vuelo, CompaniaList lista, bool[] enConflicto, int indice)
+        // pone en una fila los datos de un vuelo; la compañia no registrada sale en ambar
+        {
+            string empresa = vuelo.GetEmpresa();
+            string telefono = "-";
+            string email = "-";
+            Compania compania = lista.BuscarCompania(empresa);
+            if (compania != null)
+            {
+                telefono = compania.GetTelefono();
+                email = compania.GetEmail();
+            }
+            else
+            {
+                empresa = empresa + " (no registrada)";
+            }
+
+            // Sin parametros todavia no se puede saber si hay conflicto
+            string conflicto = "● Sin calcular";
+            Color colorConflicto = Color.Gray;
+            if (enConflicto != null && enConflicto[indice])
+            {
+                conflicto = "● En conflicto";
+                colorConflicto = Color.FromArgb(200, 40, 40);
+            }
+            else if (enConflicto != null)
+            {
+                conflicto = "● Sin conflicto";
+                colorConflicto = Color.FromArgb(30, 140, 70);
+            }
+
+            int fila = dgvVuelos.Rows.Add(vuelo.GetId(), empresa, telefono, email,
+                vuelo.GetVelocidad().ToString("F2"), conflicto);
+            dgvVuelos.Rows[fila].Cells[5].Style.ForeColor = colorConflicto;
+            if (compania == null)
+            {
+                dgvVuelos.Rows[fila].Cells[1].Style.ForeColor = Color.FromArgb(200, 120, 0);
+            }
+        }
+
+        private void btnPestanaVuelos_Click(object sender, EventArgs e)
+        // muestra la pestaña de vuelos
+        {
+            MostrarPestana(pnlVuelos, btnPestanaVuelos);
+        }
+
+        private void btnPestanaCompanias_Click(object sender, EventArgs e)
+        // muestra la pestaña de compañias (de momento solo un texto)
+        {
+            MostrarPestana(pnlCompanias, btnPestanaCompanias);
+        }
+
+        private void btnPestanaParametros_Click(object sender, EventArgs e)
+        // muestra la pestaña de parametros (de momento solo un texto)
+        {
+            MostrarPestana(pnlParametros, btnPestanaParametros);
+        }
+
+        private void btnCargar_Click(object sender, EventArgs e)
+        // carga un fichero de vuelos, igual que el menu Vuelos
+        {
+            cargarVuelosToolStripMenuItem_Click(sender, e);
+        }
+
+        private void btnAbrirSimulacion_Click(object sender, EventArgs e)
+        // abre la simulacion, igual que el menu Simulación > Simular
+        {
+            simularToolStripMenuItem_Click(sender, e);
+        }
+
+        private void lnkCerrarSesion_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        // cierra esta ventana y vuelve al login; Program vuelve a abrir el login
+        {
+            cerrarSesion = true;
+            this.Close();
+        }
+
+        public bool GetCerrarSesion()
+        // indica si el controlador ha pulsado Cerrar sesión
+        { return cerrarSesion; }
 
         private void cargarVuelosToolStripMenuItem_Click(object sender, EventArgs e)
         // deja elegir el fichero de vuelos y lo carga
@@ -195,6 +326,7 @@ namespace SimulatorForms
         {
             FormCompanias formCompanias = new FormCompanias(companias, simulacion);
             formCompanias.ShowDialog();
+            ActualizarEstado();
         }
 
         private void informeToolStripMenuItem_Click(object sender, EventArgs e)
