@@ -147,7 +147,7 @@ namespace SimulatorForms
         private void PrepararVista()
         // recalcula la altura dibujada de cada nivel y centra la vista 3D en el espacio aereo.
         // El nivel mas bajo queda un poco por encima del suelo y el mas alto a 0.4 veces el lado del mapa
-        // (0.12 con el mapa de Catalunya, para que cada ruta quede encima de lo que sobrevuela)
+        // (0.25 con el mapa de Catalunya, para que las rutas no queden lejos de lo que sobrevuelan)
         {
             FlightPlanList vuelos = simulacion.GetVuelos();
             int nivelMin = vuelos.GetFlightPlan(0).GetNivel();
@@ -166,32 +166,64 @@ namespace SimulatorForms
             alturaMaxima = 0.4 * Math.Max(ancho, largo);
             if (mostrarMapa)
             {
-                alturaMaxima = 0.12 * Math.Max(ancho, largo);
+                alturaMaxima = 0.25 * Math.Max(ancho, largo);
             }
             alturaPorNivel = alturaMaxima / (nivelMax - nivelSuelo);
-
-            // La escala base hace que la caja entera (mapa y altura) quepa en el panel con cualquier giro
-            double diagonal = Math.Sqrt(ancho * ancho + largo * largo + alturaMaxima * alturaMaxima);
-            double lado = Math.Min(pbMapa.ClientSize.Width, pbMapa.ClientSize.Height) - 2 * margen;
             proyeccion.SetCentro((minX + maxX) / 2, (minY + maxY) / 2, alturaMaxima / 2);
-            proyeccion.SetPantalla(pbMapa.ClientSize.Width / 2.0, pbMapa.ClientSize.Height / 2.0, lado / diagonal);
         }
 
         private void PonerVista(bool desdeArriba)
-        // pone la vista plana desde arriba (desdeArriba true) o la inclinada 45 grados, con el mapa llenando el panel
+        // pone la vista plana desde arriba (desdeArriba true) o la lateral a ras de suelo, y la encuadra
         {
-            double ancho = maxX - minX;
-            double largo = maxY - minY;
-            double diagonal = Math.Sqrt(ancho * ancho + largo * largo + alturaMaxima * alturaMaxima);
             if (desdeArriba)
             {
                 proyeccion.VistaSuperior();
             }
             else
             {
-                proyeccion.VistaInclinada();
+                proyeccion.VistaLateral();
             }
-            proyeccion.SetZoom(diagonal / Math.Max(ancho, largo));
+            Encuadrar();
+        }
+
+        private void Encuadrar()
+        // ajusta escala y centro para que el espacio aereo (con su altura) llene la zona libre de la vista:
+        // a la derecha de las tiras, debajo de la insignia y encima de la barra. Quita el zoom de la rueda
+        {
+            proyeccion.SetZoom(1);
+            proyeccion.SetPantalla(0, 0, 1);
+
+            // Extremos en pantalla de las 8 esquinas de la caja, con escala 1
+            double[] xs = new double[] { minX, maxX };
+            double[] ys = new double[] { minY, maxY };
+            double[] zs = new double[] { 0, alturaMaxima };
+            double izquierdaCaja = double.MaxValue;
+            double derechaCaja = double.MinValue;
+            double arribaCaja = double.MaxValue;
+            double abajoCaja = double.MinValue;
+            int i = 0;
+            while (i < 8)
+            {
+                double[] p = proyeccion.Proyectar(xs[i % 2], ys[(i / 2) % 2], zs[i / 4]);
+                izquierdaCaja = Math.Min(izquierdaCaja, p[0]);
+                derechaCaja = Math.Max(derechaCaja, p[0]);
+                arribaCaja = Math.Min(arribaCaja, p[1]);
+                abajoCaja = Math.Max(abajoCaja, p[1]);
+                i++;
+            }
+
+            // Zona libre de la vista, en pixeles
+            int izquierda = 230;
+            int derecha = pbMapa.ClientSize.Width - margen;
+            int arriba = 70;
+            int abajo = pbMapa.ClientSize.Height - 110;
+            double anchoLibre = Math.Max(100, derecha - izquierda);
+            double altoLibre = Math.Max(100, abajo - arriba);
+
+            double escala = Math.Min(anchoLibre / (derechaCaja - izquierdaCaja), altoLibre / (abajoCaja - arribaCaja));
+            double pantallaX = (izquierda + derecha) / 2.0 - escala * (izquierdaCaja + derechaCaja) / 2;
+            double pantallaY = (arriba + abajo) / 2.0 - escala * (arribaCaja + abajoCaja) / 2;
+            proyeccion.SetPantalla(pantallaX, pantallaY, escala);
         }
 
         private double Altura(int nivel)
@@ -214,6 +246,10 @@ namespace SimulatorForms
             {
                 DibujarMapa(g);
             }
+            if (proyeccion.GetInclinacion() < 0.35)
+            {
+                DibujarNiveles(g);
+            }
             Pen rejilla = new Pen(Color.FromArgb(120, 150, 160, 175));
             int i = 0;
             while (i <= 10)
@@ -225,6 +261,31 @@ namespace SimulatorForms
                 i++;
             }
             rejilla.Dispose();
+        }
+
+        private void DibujarNiveles(Graphics g)
+        // con la camara baja, dibuja una linea discontinua con su nombre (FL300...) para cada nivel que usan los vuelos
+        {
+            FlightPlanList vuelos = simulacion.GetVuelos();
+            List<int> niveles = new List<int>();
+            Pen linea = new Pen(Color.FromArgb(110, 120, 135, 155));
+            linea.DashStyle = DashStyle.Dash;
+            SolidBrush letra = new SolidBrush(Color.FromArgb(100, 116, 139));
+            int i = 0;
+            while (i < vuelos.Numero())
+            {
+                int nivel = vuelos.GetFlightPlan(i).GetNivel();
+                if (!niveles.Contains(nivel))
+                {
+                    niveles.Add(nivel);
+                    PointF inicio = Punto(minX, maxY, Altura(nivel));
+                    g.DrawLine(linea, inicio, Punto(maxX, maxY, Altura(nivel)));
+                    g.DrawString("FL" + nivel, fuenteCiudad, letra, inicio.X + 4, inicio.Y - 16);
+                }
+                i++;
+            }
+            linea.Dispose();
+            letra.Dispose();
         }
 
         private void DibujarMapa(Graphics g)
@@ -298,7 +359,8 @@ namespace SimulatorForms
         {
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             DibujarSuelo(e.Graphics);
-            if (mostrarMapa)
+            // Con la camara casi a ras de suelo los nombres se amontonarian, asi que solo se escriben si se ve el suelo
+            if (mostrarMapa && proyeccion.GetInclinacion() > 0.35)
             {
                 DibujarLugares(e.Graphics);
             }
@@ -374,8 +436,9 @@ namespace SimulatorForms
                 azul.Dispose();
             }
 
-            // Avion: silueta tumbada a su nivel, con el morro hacia su destino, y su identificador
-            g.FillPolygon(relleno, PuntosAvion(vuelo, xAvion, yAvion, z));
+            // Avion: silueta de tamaño fijo en pantalla, con el morro hacia donde se ve su destino, y su identificador
+            silueta.Dibujar(g, relleno, avion.X, avion.Y, 0.8F,
+                Rumbo(Punto(vuelo.GetPosicionInicial().GetX(), vuelo.GetPosicionInicial().GetY(), z), fin));
             g.DrawString(vuelo.GetId(), this.Font, relleno, avion.X + 7, avion.Y - 7);
 
             // Elipse de seguridad de radio la mitad de la distancia de seguridad (un circulo en el aire,
@@ -397,25 +460,21 @@ namespace SimulatorForms
             return circulo;
         }
 
-        private PointF[] PuntosAvion(FlightPlan vuelo, double x, double y, double z)
-        // devuelve los pixeles de la silueta del avion tumbada a la altura z, con el morro hacia el destino.
-        // Su tamaño es proporcional al lado del mapa y, al ser parte del espacio, se inclina con la vista
+        private float Rumbo(PointF origen, PointF destino)
+        // devuelve los grados en pantalla de la ruta de origen a destino, hacia donde apunta el morro (0 = derecha, 90 = abajo).
+        // Con la camara a ras de suelo solo cuenta si va a la izquierda o a la derecha, para que no parezca que cae
         {
-            double dx = vuelo.GetFinalPosition().GetX() - vuelo.GetPosicionInicial().GetX();
-            double dy = vuelo.GetFinalPosition().GetY() - vuelo.GetPosicionInicial().GetY();
-            double giroAvion = Math.Atan2(dy, dx) + Math.PI / 2;
-            float escala = (float)(0.002 * Math.Max(maxX - minX, maxY - minY));
-            PointF[] local = silueta.GetPuntos(escala);
-            PointF[] pixeles = new PointF[local.Length];
-            int k = 0;
-            while (k < local.Length)
+            double dx = destino.X - origen.X;
+            double dy = destino.Y - origen.Y;
+            if (proyeccion.GetInclinacion() < 0.35)
             {
-                double px = x + local[k].X * Math.Cos(giroAvion) - local[k].Y * Math.Sin(giroAvion);
-                double py = y + local[k].X * Math.Sin(giroAvion) + local[k].Y * Math.Cos(giroAvion);
-                pixeles[k] = Punto(px, py, z);
-                k++;
+                dy = 0;
             }
-            return pixeles;
+            if (Math.Abs(dx) + Math.Abs(dy) < 0.5)
+            {
+                return 0;
+            }
+            return (float)(Math.Atan2(dy, dx) * 180 / Math.PI);
         }
 
         private void DibujarEnlaces(Graphics g)
@@ -560,51 +619,78 @@ namespace SimulatorForms
         }
 
         private void ComprobarConflictos()
-        // anticipa si habra conflicto y, si la simulacion no ha empezado, propone
-        // cambios de velocidad que el usuario puede aceptar o rechazar
+        // anticipa si habra conflicto y propone como evitarlo: primero cambiando velocidades y, si no se puede,
+        // cambiando niveles. El usuario acepta o rechaza. Si la simulacion ya ha empezado, pregunta si volver al principio
         {
             conflictosComprobados = true;
 
             if (!simulacion.AnticipaConflicto())
             {
                 MessageBox.Show("No se anticipa ningún conflicto.", "Conflictos", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
             }
-            else if (simulacion.GetTiempoTranscurrido() > 0)
+            if (simulacion.GetTiempoTranscurrido() > 0)
             {
-                // Los cambios de velocidad reinician la simulacion, asi que solo proponemos desde el principio
-                MessageBox.Show("Se anticipa un conflicto. Pulsa Reiniciar y vuelve a comprobarlo para ver una propuesta de velocidades.",
-                    "Conflictos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
-            else
-            {
-                double[] propuesta = simulacion.RecomendarVelocidades();
-                if (propuesta == null)
+                // Las propuestas se calculan desde la posicion inicial
+                DialogResult reiniciar = MessageBox.Show("Se anticipa un conflicto.\n\n¿Quieres volver al principio y ver una propuesta para evitarlo?",
+                    "Conflicto anticipado", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                if (reiniciar != DialogResult.Yes)
                 {
-                    MessageBox.Show("Se anticipa un conflicto y no se ha encontrado ningún cambio de velocidades que lo evite " +
-                        "(puede que dos vuelos empiecen demasiado cerca). Puedes cambiar las velocidades a mano en la tabla.",
-                        "Conflictos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
                 }
-                else
-                {
-                    DialogResult respuesta = MessageBox.Show("Se anticipa un conflicto entre los vuelos.\n\n" +
-                        "Propuesta de velocidades para evitarlo:\n" + TextoCambios(VelocidadesActuales(), propuesta) +
-                        "\n¿Aceptas los cambios?", "Conflicto anticipado", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                timerSimulacion.Stop();
+                simulacion.Reiniciar();
+                ActualizarPantalla();
+            }
 
-                    if (respuesta == DialogResult.Yes)
+            double[] propuesta = simulacion.RecomendarVelocidades();
+            if (propuesta != null)
+            {
+                DialogResult respuesta = MessageBox.Show("Se anticipa un conflicto entre los vuelos.\n\n" +
+                    "Propuesta de velocidades para evitarlo:\n" + TextoCambios(VelocidadesActuales(), propuesta) +
+                    "\n¿Aceptas los cambios?", "Conflicto anticipado", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                if (respuesta == DialogResult.Yes)
+                {
+                    simulacion.CambiarVelocidades(propuesta);
+                    CambiosAceptados("Velocidades cambiadas");
+                }
+                return;
+            }
+
+            int[] niveles = simulacion.RecomendarNiveles();
+            if (niveles != null)
+            {
+                DialogResult respuesta = MessageBox.Show("Se anticipa un conflicto y ningún cambio de velocidad lo evita " +
+                    "(hay vuelos demasiado cerca).\n\nPropuesta de niveles para evitarlo:\n" + TextoNiveles(NivelesActuales(), niveles) +
+                    "\n¿Aceptas los cambios?", "Conflicto anticipado", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                if (respuesta == DialogResult.Yes)
+                {
+                    int i = 0;
+                    while (i < niveles.Length)
                     {
-                        simulacion.CambiarVelocidades(propuesta);
-                        CargarTarjeta();
-                        ActualizarPantalla();
-
-                        DialogResult verInforme = MessageBox.Show("Velocidades cambiadas. Ya no se anticipa ningún conflicto.\n\n" +
-                            "¿Quieres ver el informe de cambios para avisar a las compañías?", "Velocidades cambiadas",
-                            MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-                        if (verInforme == DialogResult.Yes)
-                        {
-                            MostrarInforme();
-                        }
+                        simulacion.CambiarNivel(i, niveles[i]);
+                        i++;
                     }
+                    CambiosAceptados("Niveles cambiados");
                 }
+                return;
+            }
+
+            MessageBox.Show("Se anticipa un conflicto y no se ha encontrado ningún cambio de velocidad ni de nivel que lo evite.\n\n" +
+                "Haz clic en uno de los aviones en conflicto (en rojo) para cambiar su velocidad o su nivel a mano.",
+                "Conflicto anticipado", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
+        private void CambiosAceptados(string titulo)
+        // tras aceptar una propuesta, actualiza la pantalla y ofrece el informe para avisar a las compañias
+        {
+            CargarTarjeta();
+            ActualizarPantalla();
+            DialogResult verInforme = MessageBox.Show("Ya no se anticipa ningún conflicto.\n\n" +
+                "¿Quieres ver el informe de cambios para avisar a las compañías?", titulo, MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (verInforme == DialogResult.Yes)
+            {
+                MostrarInforme();
             }
         }
 
@@ -869,7 +955,7 @@ namespace SimulatorForms
         }
 
         private void btnCambiarVista_Click(object sender, EventArgs e)
-        // cambia entre la vista plana desde arriba (2D) y la inclinada (3D)
+        // cambia entre la vista plana desde arriba (2D) y la lateral (3D)
         {
             PonerVista(!proyeccion.EsVistaSuperior());
             pbMapa.Invalidate();
@@ -936,6 +1022,7 @@ namespace SimulatorForms
                 return;
             }
             PrepararVista();
+            Encuadrar();
             PosicionarTarjeta();
             pbMapa.Invalidate();
         }

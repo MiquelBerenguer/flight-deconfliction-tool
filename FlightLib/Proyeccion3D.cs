@@ -75,10 +75,10 @@ namespace FlightLib
         }
 
         public void Girar(double deltaGiro, double deltaInclinacion)
-        // gira la vista; la inclinacion se limita entre casi de lado (0.1) y desde arriba (PI/2)
+        // gira la vista; la inclinacion se limita entre de lado (0) y desde arriba (PI/2)
         {
             giro = giro + deltaGiro;
-            inclinacion = Math.Max(0.1, Math.Min(Math.PI / 2, inclinacion + deltaInclinacion));
+            inclinacion = Math.Max(0, Math.Min(Math.PI / 2, inclinacion + deltaInclinacion));
         }
 
         public void VistaSuperior()
@@ -88,11 +88,11 @@ namespace FlightLib
             inclinacion = Math.PI / 2;
         }
 
-        public void VistaInclinada()
-        // mira desde el sur, sin giro y con la camara inclinada 45 grados
+        public void VistaLateral()
+        // mira desde el sur a ras de suelo, en horizontal: la altura en pantalla es solo el nivel de vuelo
         {
             giro = 0;
-            inclinacion = Math.PI / 4;
+            inclinacion = 0;
         }
 
         public bool EsVistaSuperior()
