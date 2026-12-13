@@ -4,6 +4,7 @@
 // Program y los formularios solo piden datos y muestran la interfaz; llaman a esta
 // clase, pero la logica de simular no va ahi. Asi no la tengo que copiar en cada boton
 // y la consola y los forms pueden usar la misma clase.
+// Esta separacion me la sugirio Claude (IA) y la acepte por eso mismo.
 
 using System;
 using System.Collections.Generic;
@@ -17,6 +18,7 @@ namespace FlightLib
         FlightPlanList vuelos; // los vuelos que se simulan (null hasta que se carga un fichero)
         double distanciaSeguridad; // 0 hasta que el usuario la introduce
         double tiempoCiclo; // 0 hasta que el usuario lo introduce
+        int separacionVertical; // en niveles (10 = 1000 pies): dos vuelos mas juntos en nivel estan en conflicto
         double tiempoTranscurrido;
         Stack<List<Position>> pasosAnteriores; // posiciones antes de cada paso, para poder deshacerlo
 
@@ -28,6 +30,7 @@ namespace FlightLib
             this.vuelos = null;
             this.distanciaSeguridad = 0;
             this.tiempoCiclo = 0;
+            this.separacionVertical = 10;
             this.tiempoTranscurrido = 0;
             this.pasosAnteriores = new Stack<List<Position>>();
         }
@@ -46,6 +49,10 @@ namespace FlightLib
         // getter del atributo tiempoCiclo
         { return tiempoCiclo; }
 
+        public int GetSeparacionVertical()
+        // getter del atributo separacionVertical
+        { return separacionVertical; }
+
         public double GetTiempoTranscurrido()
         // getter del atributo tiempoTranscurrido
         { return tiempoTranscurrido; }
@@ -59,15 +66,22 @@ namespace FlightLib
         }
 
         public bool SetParametros(double distanciaSeguridad, double tiempoCiclo)
-        // cambia la distancia de seguridad y el tiempo de ciclo.
+        // cambia la distancia de seguridad y el tiempo de ciclo, dejando la separacion vertical como estaba
+        {
+            return SetParametros(distanciaSeguridad, tiempoCiclo, separacionVertical);
+        }
+
+        public bool SetParametros(double distanciaSeguridad, double tiempoCiclo, int separacionVertical)
+        // cambia la distancia de seguridad, el tiempo de ciclo y la separacion vertical.
         // Devuelve false (y no cambia nada) si alguno no es mayor que 0
         {
-            if (distanciaSeguridad <= 0 || tiempoCiclo <= 0)
+            if (distanciaSeguridad <= 0 || tiempoCiclo <= 0 || separacionVertical <= 0)
             {
                 return false;
             }
             this.distanciaSeguridad = distanciaSeguridad;
             this.tiempoCiclo = tiempoCiclo;
+            this.separacionVertical = separacionVertical;
 
             // Los pasos guardados se hicieron con el ciclo anterior
             pasosAnteriores.Clear();
@@ -120,13 +134,13 @@ namespace FlightLib
         public bool HayConflictoActual()
         // indica si, en la posicion actual, alguna pareja de vuelos esta en conflicto
         {
-            return vuelos.HayConflicto(distanciaSeguridad, vuelos.Numero());
+            return vuelos.HayConflicto(distanciaSeguridad, separacionVertical, vuelos.Numero());
         }
 
         public bool[] VuelosEnConflicto()
         // devuelve, para cada vuelo, si ahora mismo esta en conflicto con algun otro
         {
-            return vuelos.VuelosEnConflicto(distanciaSeguridad);
+            return vuelos.VuelosEnConflicto(distanciaSeguridad, separacionVertical);
         }
 
         public void Reiniciar()
@@ -162,6 +176,19 @@ namespace FlightLib
             return true;
         }
 
+        public bool CambiarNivel(int indice, int nivel)
+        // cambia el nivel de un vuelo y vuelve a empezar la simulacion, igual que al cambiar una velocidad.
+        // Devuelve false (y no cambia nada) si el vuelo no existe o el nivel es negativo
+        {
+            if (indice < 0 || indice >= vuelos.Numero() || nivel < 0)
+            {
+                return false;
+            }
+            vuelos.GetFlightPlan(indice).SetNivel(nivel);
+            Reiniciar();
+            return true;
+        }
+
         public List<FlightPlan> VuelosEnPunto(double x, double y, double radio)
         // devuelve una lista con los vuelos que estan a menos de "radio" del punto clicado
         // (vacia si no hay ninguno, varios si estan uno encima del otro)
@@ -193,11 +220,11 @@ namespace FlightLib
         // mueve los primeros "numero" vuelos de la copia hasta que dos entran en conflicto
         // o todos llegan. Devuelve true si ha habido conflicto
         {
-            bool conflicto = copia.HayConflicto(distanciaSeguridad, numero);
+            bool conflicto = copia.HayConflicto(distanciaSeguridad, separacionVertical, numero);
             while (!conflicto && !copia.HanLlegado(numero))
             {
                 copia.Mover(tiempoCiclo, numero);
-                conflicto = copia.HayConflicto(distanciaSeguridad, numero);
+                conflicto = copia.HayConflicto(distanciaSeguridad, separacionVertical, numero);
             }
             return conflicto;
         }
@@ -281,6 +308,83 @@ namespace FlightLib
             while (i < numero)
             {
                 copia.GetFlightPlan(i).SetVelocidad(velocidades[i]);
+                copia.GetFlightPlan(i).Reiniciar();
+                i++;
+            }
+            return ConflictoFuturo(copia, numero);
+        }
+
+        public int[] RecomendarNiveles()
+        // propone un nivel para cada vuelo de manera que no haya ningun conflicto, con el cambio mas pequeño.
+        // Igual que RecomendarVelocidades: vuelo a vuelo, sin mover los vuelos reales.
+        // Devuelve los niveles propuestos, o null si no se encuentra solucion
+        {
+            int n = vuelos.Numero();
+            int[] propuesta = new int[n];
+            int i = 0;
+            while (i < n)
+            {
+                propuesta[i] = vuelos.GetFlightPlan(i).GetNivel();
+                i++;
+            }
+
+            FlightPlanList copia = vuelos.Copia();
+            bool posible = true;
+            int j = 1;
+            while (posible && j < n)
+            {
+                if (ConflictoConNiveles(copia, propuesta, j + 1))
+                {
+                    posible = BuscarNivel(copia, propuesta, j);
+                }
+                j++;
+            }
+
+            if (!posible)
+            {
+                return null;
+            }
+            return propuesta;
+        }
+
+        private bool BuscarNivel(FlightPlanList copia, int[] propuesta, int j)
+        // prueba niveles a 10, 20, 30... por debajo y por encima del suyo (1 nivel = 100 pies, 10 = 1000 pies).
+        // No baja de FL0. Devuelve true si encuentra uno sin conflicto (y lo deja en propuesta[j])
+        {
+            int original = propuesta[j];
+            bool encontrada = false;
+            int i = 1;
+
+            while (!encontrada && i <= 30)
+            {
+                if (original - i * 10 >= 0)
+                {
+                    propuesta[j] = original - i * 10;
+                    encontrada = !ConflictoConNiveles(copia, propuesta, j + 1);
+                }
+                if (!encontrada)
+                {
+                    propuesta[j] = original + i * 10;
+                    encontrada = !ConflictoConNiveles(copia, propuesta, j + 1);
+                }
+                i++;
+            }
+
+            if (!encontrada)
+            {
+                propuesta[j] = original;
+            }
+            return encontrada;
+        }
+
+        private bool ConflictoConNiveles(FlightPlanList copia, int[] niveles, int numero)
+        // pone a los primeros "numero" vuelos de la copia los niveles indicados, los devuelve a su
+        // posicion inicial y dice si entre ellos habra algun conflicto
+        {
+            int i = 0;
+            while (i < numero)
+            {
+                copia.GetFlightPlan(i).SetNivel(niveles[i]);
                 copia.GetFlightPlan(i).Reiniciar();
                 i++;
             }

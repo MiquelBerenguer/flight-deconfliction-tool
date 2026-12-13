@@ -44,7 +44,7 @@
             this.dgvVuelos.ReadOnly = true;
             this.dgvVuelos.RowHeadersVisible = false;
             this.dgvVuelos.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvVuelos.Size = new System.Drawing.Size(720, 260);
+            this.dgvVuelos.Size = new System.Drawing.Size(1000, 260);
             this.dgvVuelos.TabIndex = 0;
             this.dgvVuelos.CellClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dgvVuelos_CellClick);
             // 
@@ -61,7 +61,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(744, 307);
+            this.ClientSize = new System.Drawing.Size(1024, 307);
             this.Controls.Add(this.lblAyuda);
             this.Controls.Add(this.dgvVuelos);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;

@@ -49,6 +49,28 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="DibujoAvion.cs" />
+    <Compile Include="TirasVuelos.cs" />
+    <Compile Include="BarraAcciones.cs" />
+    <Compile Include="TarjetaVuelo.cs" />
+    <Compile Include="FormCambios.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormCambios.Designer.cs">
+      <DependentUpon>FormCambios.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FormNuevoVuelo.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormNuevoVuelo.Designer.cs">
+      <DependentUpon>FormNuevoVuelo.cs</DependentUpon>
+    </Compile>
+    <Compile Include="FormResolver.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="FormResolver.Designer.cs">
+      <DependentUpon>FormResolver.cs</DependentUpon>
+    </Compile>
     <Compile Include="FormDatos.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -73,12 +95,6 @@
     <Compile Include="FormLogin.Designer.cs">
       <DependentUpon>FormLogin.cs</DependentUpon>
     </Compile>
-    <Compile Include="FormParametros.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormParametros.Designer.cs">
-      <DependentUpon>FormParametros.cs</DependentUpon>
-    </Compile>
     <Compile Include="FormPrincipal.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -91,12 +107,18 @@
     <Compile Include="FormSimulacion.Designer.cs">
       <DependentUpon>FormSimulacion.cs</DependentUpon>
     </Compile>
+    <Compile Include="PanelVista.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
-    <None Include="usuarios.sqlite">
+    <None Include="catalunya.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="datos.sqlite">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>

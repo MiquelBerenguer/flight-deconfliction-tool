@@ -14,9 +14,13 @@ namespace FlightLib
         Position currentPosition; // posicion actual
         Position finalPosition; // posicion final
         double velocidad;
+        double velocidadInicial; // la velocidad con la que se cargo, para saber si se ha cambiado
+        int nivel; // nivel de vuelo (FL300 = 30.000 pies)
+        int nivelInicial; // el nivel con el que se cargo, para saber si se ha cambiado
 
         // Constructures
-        public FlightPlan(string id, string empresa, double cpx, double cpy, double fpx, double fpy, double velocidad)
+        public FlightPlan(string id, string empresa, double cpx, double cpy, double fpx, double fpy, double velocidad, int nivel)
+        // crea un vuelo que empieza en (cpx, cpy), va a (fpx, fpy) con la velocidad y el nivel indicados
         {
             this.id = id;
             this.empresa = empresa;
@@ -24,6 +28,9 @@ namespace FlightLib
             this.currentPosition = new Position(cpx, cpy);
             this.finalPosition = new Position(fpx, fpy);
             this.velocidad = velocidad;
+            this.velocidadInicial = velocidad;
+            this.nivel = nivel;
+            this.nivelInicial = nivel;
         }
 
         // Metodos
@@ -51,6 +58,34 @@ namespace FlightLib
         public void SetVelocidad(double velocidad)
         // setter del atributo velocidad
         { this.velocidad = velocidad; }
+
+        public double GetVelocidadInicial()
+        // getter del atributo velocidadInicial
+        { return velocidadInicial; }
+
+        public bool HaCambiadoVelocidad()
+        // indica si la velocidad actual es distinta de la que tenia al cargarlo
+        {
+            return velocidad != velocidadInicial;
+        }
+
+        public int GetNivel()
+        // getter del atributo nivel
+        { return nivel; }
+
+        public void SetNivel(int nivel)
+        // setter del atributo nivel
+        { this.nivel = nivel; }
+
+        public int GetNivelInicial()
+        // getter del atributo nivelInicial
+        { return nivelInicial; }
+
+        public bool HaCambiadoNivel()
+        // indica si el nivel actual es distinto del que tenia al cargarlo
+        {
+            return nivel != nivelInicial;
+        }
 
         public Position GetPosicionInicial()
         // getter del atributo posicionInicial
@@ -87,10 +122,41 @@ namespace FlightLib
             currentPosition = new Position(posicionInicial.GetX(), posicionInicial.GetY());
         }
 
-        public bool EstaEnConflicto(FlightPlan FlightPlanB, double distanciaSeguridad)
-        // indica si este vuelo y otro estan, en este momento, mas cerca de lo permitido
+        public int Validar()
+        // comprueba los datos del vuelo, igual para el fichero que para el formulario. Devuelve 0 si son correctos,
+        // 1 si el identificador esta vacio o tiene espacios, 2 si la compañia esta vacia o tiene espacios,
+        // 3 si la velocidad no es mayor que 0, 4 si el nivel es negativo y 5 si el origen es igual al destino
         {
-            return currentPosition.Distancia(FlightPlanB.currentPosition) < distanciaSeguridad;
+            if (id == "" || id.Contains(" "))
+            {
+                return 1;
+            }
+            if (empresa == "" || empresa.Contains(" "))
+            {
+                return 2;
+            }
+            if (velocidad <= 0)
+            {
+                return 3;
+            }
+            if (nivel < 0)
+            {
+                return 4;
+            }
+            if (posicionInicial.GetX() == finalPosition.GetX() && posicionInicial.GetY() == finalPosition.GetY())
+            {
+                return 5;
+            }
+            return 0;
+        }
+
+        public bool EstaEnConflicto(FlightPlan FlightPlanB, double distanciaSeguridad, int separacionVertical)
+        // indica si este vuelo y otro estan en conflicto: mas cerca de la distancia de seguridad en horizontal
+        // y con menos niveles de diferencia que la separacion vertical
+        {
+            bool cercaHorizontal = currentPosition.Distancia(FlightPlanB.currentPosition) < distanciaSeguridad;
+            bool cercaVertical = Math.Abs(nivel - FlightPlanB.nivel) < separacionVertical;
+            return cercaHorizontal && cercaVertical;
         }
 
         public void Mover(double tiempo)
