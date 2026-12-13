@@ -189,6 +189,29 @@ namespace FlightLib
             return true;
         }
 
+        public bool CambiarNivelesAhora(int[] niveles)
+        // cambia el nivel de cada vuelo (uno por vuelo) sin volver al principio: la simulacion sigue desde
+        // donde esta. Devuelve false (y no cambia nada) si algun nivel es negativo
+        {
+            int i = 0;
+            while (i < niveles.Length)
+            {
+                if (niveles[i] < 0)
+                {
+                    return false;
+                }
+                i++;
+            }
+
+            i = 0;
+            while (i < niveles.Length)
+            {
+                vuelos.GetFlightPlan(i).SetNivel(niveles[i]);
+                i++;
+            }
+            return true;
+        }
+
         public List<FlightPlan> VuelosEnPunto(double x, double y, double radio)
         // devuelve una lista con los vuelos que estan a menos de "radio" del punto clicado
         // (vacia si no hay ninguno, varios si estan uno encima del otro)
@@ -389,6 +412,97 @@ namespace FlightLib
                 i++;
             }
             return ConflictoFuturo(copia, numero);
+        }
+
+        public int[] RecomendarNivelesConflicto()
+        // propone un nivel nuevo solo para los vuelos que estan ahora en conflicto, desde donde estan
+        // (sin volver al principio); los demas se quedan igual. Devuelve un nivel por vuelo, o null si
+        // algun vuelo en conflicto no se puede separar
+        {
+            int n = vuelos.Numero();
+            int[] propuesta = new int[n];
+            int i = 0;
+            while (i < n)
+            {
+                propuesta[i] = vuelos.GetFlightPlan(i).GetNivel();
+                i++;
+            }
+
+            bool[] enConflicto = vuelos.VuelosEnConflicto(distanciaSeguridad, separacionVertical);
+            FlightPlanList copia = vuelos.Copia();
+            int j = 0;
+            while (j < n)
+            {
+                // Si al cambiar el otro vuelo de la pareja este ya queda libre, no lo tocamos
+                if (enConflicto[j] && ConflictoDeVuelo(copia, propuesta, j))
+                {
+                    BuscarNivelVuelo(copia, propuesta, j);
+                }
+                j++;
+            }
+
+            j = 0;
+            while (j < n)
+            {
+                if (enConflicto[j] && ConflictoDeVuelo(copia, propuesta, j))
+                {
+                    return null;
+                }
+                j++;
+            }
+            return propuesta;
+        }
+
+        private bool BuscarNivelVuelo(FlightPlanList copia, int[] propuesta, int j)
+        // prueba niveles a 10, 20, 30... por debajo y por encima del suyo hasta que el vuelo j no tiene
+        // conflicto con nadie desde ahora hasta el final. Devuelve true si lo encuentra (y lo deja en propuesta[j])
+        {
+            int original = propuesta[j];
+            bool encontrada = false;
+            int i = 1;
+
+            while (!encontrada && i <= 30)
+            {
+                if (original - i * 10 >= 0)
+                {
+                    propuesta[j] = original - i * 10;
+                    encontrada = !ConflictoDeVuelo(copia, propuesta, j);
+                }
+                if (!encontrada)
+                {
+                    propuesta[j] = original + i * 10;
+                    encontrada = !ConflictoDeVuelo(copia, propuesta, j);
+                }
+                i++;
+            }
+
+            if (!encontrada)
+            {
+                propuesta[j] = original;
+            }
+            return encontrada;
+        }
+
+        private bool ConflictoDeVuelo(FlightPlanList copia, int[] niveles, int vuelo)
+        // pone a la copia los niveles indicados, la devuelve a donde estan ahora los vuelos reales y dice
+        // si el vuelo indicado estara en conflicto con alguno, desde ahora hasta que todos lleguen
+        {
+            int n = copia.Numero();
+            int i = 0;
+            while (i < n)
+            {
+                copia.GetFlightPlan(i).SetNivel(niveles[i]);
+                copia.GetFlightPlan(i).Reiniciar();
+                i++;
+            }
+
+            bool conflicto = copia.VuelosEnConflicto(distanciaSeguridad, separacionVertical)[vuelo];
+            while (!conflicto && !copia.HanLlegado(n))
+            {
+                copia.Mover(tiempoCiclo, n);
+                conflicto = copia.VuelosEnConflicto(distanciaSeguridad, separacionVertical)[vuelo];
+            }
+            return conflicto;
         }
     }
 }
