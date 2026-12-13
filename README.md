@@ -6,6 +6,15 @@ needs about its changes.
 
 Built in C# with Windows Forms for the **Informàtica II** course at university, as a four-version project (V0 → V3).
 
+## How it was made
+
+Most of the project was written by hand, step by step, as the course required. The exception is the **3D
+rendering** (the projection and the drawing of the 3D view), which was built with help from an AI assistant. The
+idea of moving the simulation logic into its own `Simulacion` class was also an AI suggestion, and it is credited
+in that file.
+
+Built in C# with Windows Forms for the **Informàtica II** course at university, as a four-version project (V0 → V3).
+
 ![3D view of the airspace over Catalonia](docs/img/view-3d.png)
 
 ## What it does
@@ -47,13 +56,6 @@ SQLite/             table definitions and the SQLite library
 All the calculations live in `FlightLib` and the forms only show data and call into it, so the console and the
 desktop app share the same code. The project only uses what the course teaches: plain Windows Forms, `Graphics`
 for drawing, `Timer`, lists and classes. There are no external UI or graphics libraries.
-
-## How it was made
-
-Most of the project was written by hand, step by step, as the course required. The exception is the **3D
-rendering** (the projection and the drawing of the 3D view), which was built with help from an AI assistant. The
-idea of moving the simulation logic into its own `Simulacion` class was also an AI suggestion, and it is credited
-in that file.
 
 ## Run it
 
