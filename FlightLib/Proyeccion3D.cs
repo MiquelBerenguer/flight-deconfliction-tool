@@ -88,6 +88,13 @@ namespace FlightLib
             inclinacion = Math.PI / 2;
         }
 
+        public void VistaInclinada()
+        // mira desde el sur, sin giro y con la camara inclinada 45 grados
+        {
+            giro = 0;
+            inclinacion = Math.PI / 4;
+        }
+
         public bool EsVistaSuperior()
         // indica si la vista es la superior
         {

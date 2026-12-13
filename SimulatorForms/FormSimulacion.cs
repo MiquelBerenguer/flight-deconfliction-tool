@@ -47,6 +47,14 @@ namespace SimulatorForms
         Timer timerPulso; // hace latir el halo rojo de los vuelos en conflicto
         double fasePulso; // punto del latido, en radianes
 
+        Mapa mapa; // contorno de Catalunya con ciudades y aeropuertos, en km
+        bool mostrarMapa; // si los vuelos caen dentro del mapa y por tanto se dibuja debajo
+        Font fuenteCiudad; // letra de los nombres de ciudades y aeropuertos
+        Font fuenteRegion; // letra de los nombres de regiones vecinas y del mar
+        Font fuenteAyuda; // letra de la ayuda que explica como usar el mapa
+        int opacidadAyuda; // 255 la ayuda se ve entera, 0 ya no se ve
+        bool ocultandoAyuda; // si la ayuda se esta desvaneciendo (tras abrir la primera tarjeta)
+
         Brush[] colores; // un color para cada vuelo (se repiten si hay mas vuelos que colores)
         Pen[] lapices; // los mismos colores para las lineas
 
@@ -69,6 +77,14 @@ namespace SimulatorForms
             this.tarjetaAbierta = false;
             this.seleccionado = null;
             this.fasePulso = 0;
+            this.mapa = new Mapa();
+            this.mapa.Cargar(Path.Combine(Application.StartupPath, "catalunya.txt"));
+            this.mostrarMapa = false;
+            this.fuenteCiudad = new Font("Segoe UI", 8F);
+            this.fuenteRegion = new Font("Segoe UI Semibold", 10F);
+            this.fuenteAyuda = new Font("Segoe UI", 9F);
+            this.opacidadAyuda = 255;
+            this.ocultandoAyuda = false;
             this.timerPulso = new Timer();
             this.timerPulso.Interval = 60;
             this.timerPulso.Tick += new EventHandler(timerPulso_Tick);
@@ -106,6 +122,17 @@ namespace SimulatorForms
                 i++;
             }
 
+            // Si todos los vuelos estan sobre Catalunya, el mapa entero tambien tiene que caber
+            mostrarMapa = mapa.Cubre(vuelos, 20);
+            if (mostrarMapa)
+            {
+                double[] limites = mapa.GetLimites();
+                minX = Math.Min(minX, limites[0]);
+                minY = Math.Min(minY, limites[1]);
+                maxX = Math.Max(maxX, limites[2]);
+                maxY = Math.Max(maxY, limites[3]);
+            }
+
             // Dejamos sitio para la elipse de seguridad de los aviones del borde
             double radio = simulacion.GetDistanciaSeguridad() / 2;
             minX = minX - radio;
@@ -114,7 +141,7 @@ namespace SimulatorForms
             maxY = maxY + radio;
 
             PrepararVista();
-            VistaSuperior();
+            PonerVista(false);
         }
 
         private void PrepararVista()
@@ -145,13 +172,20 @@ namespace SimulatorForms
             proyeccion.SetPantalla(pbMapa.ClientSize.Width / 2.0, pbMapa.ClientSize.Height / 2.0, lado / diagonal);
         }
 
-        private void VistaSuperior()
-        // pone la vista desde arriba, con el mapa llenando el panel (como el mapa plano de antes)
+        private void PonerVista(bool desdeArriba)
+        // pone la vista plana desde arriba (desdeArriba true) o la inclinada 45 grados, con el mapa llenando el panel
         {
             double ancho = maxX - minX;
             double largo = maxY - minY;
             double diagonal = Math.Sqrt(ancho * ancho + largo * largo + alturaMaxima * alturaMaxima);
-            proyeccion.VistaSuperior();
+            if (desdeArriba)
+            {
+                proyeccion.VistaSuperior();
+            }
+            else
+            {
+                proyeccion.VistaInclinada();
+            }
             proyeccion.SetZoom(diagonal / Math.Max(ancho, largo));
         }
 
@@ -169,8 +203,12 @@ namespace SimulatorForms
         }
 
         private void DibujarSuelo(Graphics g)
-        // dibuja la rejilla del suelo, de 10 x 10 casillas, para ver el espacio aereo
+        // dibuja en el suelo Catalunya (si toca) y la rejilla de 10 x 10 casillas, para ver el espacio aereo
         {
+            if (mostrarMapa)
+            {
+                DibujarMapa(g);
+            }
             Pen rejilla = new Pen(Color.FromArgb(120, 150, 160, 175));
             int i = 0;
             while (i <= 10)
@@ -184,11 +222,81 @@ namespace SimulatorForms
             rejilla.Dispose();
         }
 
+        private void DibujarMapa(Graphics g)
+        // dibuja el contorno de Catalunya relleno en el suelo
+        {
+            PointF[] contorno = new PointF[mapa.NumeroPuntosFrontera()];
+            int i = 0;
+            while (i < contorno.Length)
+            {
+                contorno[i] = Punto(mapa.GetPuntoFrontera(i).GetX(), mapa.GetPuntoFrontera(i).GetY(), 0);
+                i++;
+            }
+            SolidBrush tierra = new SolidBrush(Color.FromArgb(246, 242, 232));
+            Pen costa = new Pen(Color.FromArgb(160, 150, 130), 1.5F);
+            g.FillPolygon(tierra, contorno);
+            g.DrawPolygon(costa, contorno);
+            tierra.Dispose();
+            costa.Dispose();
+        }
+
+        private void DibujarLugares(Graphics g)
+        // escribe en el suelo los nombres de ciudades (punto gris), aeropuertos (cuadro azul) y regiones vecinas
+        {
+            SolidBrush gris = new SolidBrush(Color.FromArgb(105, 105, 105));
+            SolidBrush azul = new SolidBrush(Color.FromArgb(40, 80, 160));
+            SolidBrush region = new SolidBrush(Color.FromArgb(150, 165, 185));
+            Pen lapizAzul = new Pen(Color.FromArgb(40, 80, 160));
+            int i = 0;
+            while (i < mapa.NumeroLugares())
+            {
+                PointF p = Punto(mapa.GetLugar(i).GetX(), mapa.GetLugar(i).GetY(), 0);
+                if (mapa.GetTipo(i) == "C")
+                {
+                    g.FillEllipse(gris, p.X - 2.5F, p.Y - 2.5F, 5, 5);
+                    g.DrawString(mapa.GetNombre(i), fuenteCiudad, gris, p.X + 4, p.Y - 7);
+                }
+                else if (mapa.GetTipo(i) == "A")
+                {
+                    g.DrawRectangle(lapizAzul, p.X - 3.5F, p.Y - 3.5F, 7, 7);
+                    g.DrawString(mapa.GetNombre(i), fuenteCiudad, azul, p.X + 5, p.Y - 7);
+                }
+                else
+                {
+                    g.DrawString(mapa.GetNombre(i), fuenteRegion, region, p.X, p.Y);
+                }
+                i++;
+            }
+            gris.Dispose();
+            azul.Dispose();
+            region.Dispose();
+            lapizAzul.Dispose();
+        }
+
+        private void DibujarAyuda(Graphics g)
+        // escribe encima de la barra, en gris suave, como se usa el mapa; se desvanece al abrir la primera tarjeta
+        {
+            string texto = "Clic en un avión: ver datos y cambiar velocidad o nivel   ·   Arrastrar: girar la vista   ·   Rueda: zoom";
+            SizeF medida = g.MeasureString(texto, fuenteAyuda);
+            float x = (pbMapa.ClientSize.Width - medida.Width) / 2;
+            float y = barra.GetArriba() - medida.Height - 14;
+            SolidBrush fondo = new SolidBrush(Color.FromArgb(opacidadAyuda * 170 / 255, 255, 255, 255));
+            SolidBrush letra = new SolidBrush(Color.FromArgb(opacidadAyuda, 100, 116, 139));
+            g.FillRectangle(fondo, x - 10, y - 4, medida.Width + 20, medida.Height + 8);
+            g.DrawString(texto, fuenteAyuda, letra, x, y);
+            fondo.Dispose();
+            letra.Dispose();
+        }
+
         private void pbMapa_Paint(object sender, PaintEventArgs e)
         // dibuja el suelo y todos los vuelos cada vez que el mapa se tiene que repintar
         {
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             DibujarSuelo(e.Graphics);
+            if (mostrarMapa)
+            {
+                DibujarLugares(e.Graphics);
+            }
             FlightPlanList vuelos = simulacion.GetVuelos();
             DibujarEnlaces(e.Graphics);
 
@@ -208,7 +316,12 @@ namespace SimulatorForms
             {
                 tarjeta.Dibujar(e.Graphics, pbMapa.ClientSize.Width, seleccionado, companias.BuscarCompania(seleccionado.GetEmpresa()));
             }
-            barra.Dibujar(e.Graphics, pbMapa.ClientSize.Width, pbMapa.ClientSize.Height, timerSimulacion.Enabled, simulacion.HaTerminado());
+            barra.Dibujar(e.Graphics, pbMapa.ClientSize.Width, pbMapa.ClientSize.Height, timerSimulacion.Enabled, simulacion.HaTerminado(),
+                proyeccion.EsVistaSuperior());
+            if (opacidadAyuda > 0)
+            {
+                DibujarAyuda(e.Graphics);
+            }
         }
 
         private void DibujarVuelo(Graphics g, FlightPlan vuelo, int i)
@@ -330,6 +443,11 @@ namespace SimulatorForms
         // hace avanzar el latido y repinta solo si hay algun vuelo en conflicto
         {
             fasePulso = fasePulso + 0.35;
+            if (ocultandoAyuda && opacidadAyuda > 0)
+            {
+                opacidadAyuda = Math.Max(0, opacidadAyuda - 15);
+                pbMapa.Invalidate();
+            }
             if (enConflicto != null && Array.IndexOf(enConflicto, true) >= 0)
             {
                 pbMapa.Invalidate();
@@ -745,10 +863,10 @@ namespace SimulatorForms
             }
         }
 
-        private void btnVistaSuperior_Click(object sender, EventArgs e)
-        // vuelve a la vista plana desde arriba
+        private void btnCambiarVista_Click(object sender, EventArgs e)
+        // cambia entre la vista plana desde arriba (2D) y la inclinada (3D)
         {
-            VistaSuperior();
+            PonerVista(!proyeccion.EsVistaSuperior());
             pbMapa.Invalidate();
         }
 
@@ -789,6 +907,7 @@ namespace SimulatorForms
         {
             seleccionado = vuelo;
             tarjetaAbierta = true;
+            ocultandoAyuda = true;
             CargarTarjeta();
             pbMapa.Invalidate();
         }
@@ -818,7 +937,7 @@ namespace SimulatorForms
 
         private void PulsarBoton(int boton)
         // ejecuta la accion del boton de la barra: 0 Paso, 1 Deshacer, 2 Auto/Detener, 3 Reiniciar, 4 Anticipar,
-        // 5 Resolver, 6 Informe, 7 Distancias, 8 Guardar, 9 Vista superior, 10 Inicio
+        // 5 Resolver, 6 Informe, 7 Distancias, 8 Guardar, 9 Vista 2D/3D, 10 Inicio
         {
             if (boton == 0)
             {
@@ -865,7 +984,7 @@ namespace SimulatorForms
             }
             else if (boton == 9)
             {
-                btnVistaSuperior_Click(this, EventArgs.Empty);
+                btnCambiarVista_Click(this, EventArgs.Empty);
             }
             else
             {
@@ -1040,6 +1159,9 @@ namespace SimulatorForms
         {
             timerSimulacion.Stop();
             timerPulso.Stop();
+            fuenteCiudad.Dispose();
+            fuenteRegion.Dispose();
+            fuenteAyuda.Dispose();
         }
     }
 }
