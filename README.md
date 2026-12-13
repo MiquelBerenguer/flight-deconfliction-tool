@@ -12,7 +12,7 @@ Built in C# with Windows Forms for the **Informàtica II** course at university,
 
 | | |
 |---|---|
-| **Load traffic** | Read a flight file or add flights by hand. Both are validated with the same rules, and when a flight is added by hand the error shows under the field that is wrong. |
+| **Load traffic** | Read a flight file or add flights by hand. Both are validated with the same rules. |
 | **Anticipate conflicts** | Before the simulation starts, every pair of flights is checked over its whole route. A conflict means two flights closer than the safety distance horizontally **and** closer than the vertical separation. |
 | **Propose a fix** | The tool suggests the smallest speed change that removes each conflict. The controller can accept it, reject it, or solve the conflict by changing the flight level. |
 | **Simulate** | Step by step, automatic, undo and restart. An alarm fires the moment a new conflict appears during the simulation. |
