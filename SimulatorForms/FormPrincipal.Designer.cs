@@ -45,8 +45,7 @@ namespace SimulatorForms
             this.pnlBarra = new System.Windows.Forms.Panel();
             this.btnCargar = new System.Windows.Forms.Button();
             this.btnAbrirSimulacion = new System.Windows.Forms.Button();
-            this.btnDistancias = new System.Windows.Forms.Button();
-            this.btnInforme = new System.Windows.Forms.Button();
+            this.btnAñadirVuelo = new System.Windows.Forms.Button();
             this.pnlCompanias = new System.Windows.Forms.Panel();
             this.dgvCompanias = new System.Windows.Forms.DataGridView();
             this.lblVacioCompanias = new System.Windows.Forms.Label();
@@ -273,8 +272,7 @@ namespace SimulatorForms
             // pnlBarra
             //
             this.pnlBarra.Controls.Add(this.btnCargar);
-            this.pnlBarra.Controls.Add(this.btnDistancias);
-            this.pnlBarra.Controls.Add(this.btnInforme);
+            this.pnlBarra.Controls.Add(this.btnAñadirVuelo);
             this.pnlBarra.Controls.Add(this.btnAbrirSimulacion);
             this.pnlBarra.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlBarra.Location = new System.Drawing.Point(0, 0);
@@ -295,31 +293,18 @@ namespace SimulatorForms
             this.btnCargar.UseVisualStyleBackColor = false;
             this.btnCargar.Click += new System.EventHandler(this.btnCargar_Click);
             //
-            // btnDistancias
+            // btnAñadirVuelo
             //
-            this.btnDistancias.BackColor = System.Drawing.Color.White;
-            this.btnDistancias.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(206, 212, 218);
-            this.btnDistancias.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnDistancias.Location = new System.Drawing.Point(188, 14);
-            this.btnDistancias.Name = "btnDistancias";
-            this.btnDistancias.Size = new System.Drawing.Size(160, 36);
-            this.btnDistancias.TabIndex = 2;
-            this.btnDistancias.Text = "Lista y distancias…";
-            this.btnDistancias.UseVisualStyleBackColor = false;
-            this.btnDistancias.Click += new System.EventHandler(this.btnDistancias_Click);
-            //
-            // btnInforme
-            //
-            this.btnInforme.BackColor = System.Drawing.Color.White;
-            this.btnInforme.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(206, 212, 218);
-            this.btnInforme.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnInforme.Location = new System.Drawing.Point(360, 14);
-            this.btnInforme.Name = "btnInforme";
-            this.btnInforme.Size = new System.Drawing.Size(160, 36);
-            this.btnInforme.TabIndex = 3;
-            this.btnInforme.Text = "Informe de cambios…";
-            this.btnInforme.UseVisualStyleBackColor = false;
-            this.btnInforme.Click += new System.EventHandler(this.btnInforme_Click);
+            this.btnAñadirVuelo.BackColor = System.Drawing.Color.White;
+            this.btnAñadirVuelo.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(206, 212, 218);
+            this.btnAñadirVuelo.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAñadirVuelo.Location = new System.Drawing.Point(188, 14);
+            this.btnAñadirVuelo.Name = "btnAñadirVuelo";
+            this.btnAñadirVuelo.Size = new System.Drawing.Size(160, 36);
+            this.btnAñadirVuelo.TabIndex = 2;
+            this.btnAñadirVuelo.Text = "Añadir vuelo…";
+            this.btnAñadirVuelo.UseVisualStyleBackColor = false;
+            this.btnAñadirVuelo.Click += new System.EventHandler(this.btnAñadirVuelo_Click);
             //
             // btnAbrirSimulacion
             //
@@ -681,8 +666,7 @@ namespace SimulatorForms
 
         #endregion
 
-        private System.Windows.Forms.Button btnDistancias;
-        private System.Windows.Forms.Button btnInforme;
+        private System.Windows.Forms.Button btnAñadirVuelo;
         private System.Windows.Forms.Panel pnlTop;
         private System.Windows.Forms.Label lblLogo;
         private System.Windows.Forms.Label lblTitulo;

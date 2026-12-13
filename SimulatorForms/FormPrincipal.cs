@@ -430,20 +430,6 @@ namespace SimulatorForms
             }
         }
 
-        private void btnDistancias_Click(object sender, EventArgs e)
-        // muestra la lista de vuelos que hay en el espacio aereo; clicando uno se ven sus distancias a los demas
-        {
-            if (!simulacion.TieneVuelos())
-            {
-                MessageBox.Show("Primero tienes que cargar un fichero de vuelos.");
-            }
-            else
-            {
-                FormDatos formDatos = new FormDatos(simulacion, ListaCompanias());
-                formDatos.ShowDialog();
-            }
-        }
-
         private void btnAbrirSimulacion_Click(object sender, EventArgs e)
         // abre el formulario de simulacion si ya hay vuelos y parametros
         {
@@ -463,17 +449,30 @@ namespace SimulatorForms
             }
         }
 
-        private void btnInforme_Click(object sender, EventArgs e)
-        // muestra los cambios de velocidad hechos, con los datos de contacto de cada compañia
+        private void btnAñadirVuelo_Click(object sender, EventArgs e)
+        // abre el formulario para escribir un vuelo a mano y lo añade a la lista (o crea la lista si no habia).
+        // Despues la simulacion vuelve a empezar desde el principio, como al cargar un fichero
         {
+            FlightPlanList vuelos = simulacion.GetVuelos();
             if (!simulacion.TieneVuelos())
             {
-                MessageBox.Show("Primero tienes que cargar un fichero de vuelos (botón Cargar fichero).");
+                vuelos = new FlightPlanList();
             }
-            else
+
+            FormNuevoVuelo formNuevo = new FormNuevoVuelo(vuelos, ListaCompanias());
+            if (formNuevo.ShowDialog() == DialogResult.OK)
             {
-                FormCambios formCambios = new FormCambios(simulacion.GetVuelos(), ListaCompanias());
-                formCambios.ShowDialog();
+                simulacion.SetVuelos(vuelos);
+                simulacion.Reiniciar();
+                ActualizarEstado();
+
+                string compania = formNuevo.GetVuelo().GetEmpresa();
+                if (hayCompanias && ListaCompanias().BuscarCompania(compania) == null)
+                {
+                    MessageBox.Show("Vuelo " + formNuevo.GetVuelo().GetId() + " añadido.\n\nLa compañía " + compania +
+                        " no está en la base de datos: puedes añadirla en la pestaña Compañías.", "Vuelo añadido",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
             }
         }
 

@@ -130,13 +130,8 @@ namespace FlightLib
                     nivel = Convert.ToInt32(trozos[7]);
                 }
 
-                if (velocidad <= 0 || nivel < 0 || (x0 == x1 && y0 == y1))
-                {
-                    return false;
-                }
-
                 FlightPlan vuelo = new FlightPlan(trozos[0], trozos[1], x0, y0, x1, y1, velocidad, nivel);
-                return Añadir(vuelo) == 0;
+                return vuelo.Validar() == 0 && Añadir(vuelo) == 0;
             }
             catch (FormatException)
             {

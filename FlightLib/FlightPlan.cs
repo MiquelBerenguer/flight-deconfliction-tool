@@ -122,6 +122,34 @@ namespace FlightLib
             currentPosition = new Position(posicionInicial.GetX(), posicionInicial.GetY());
         }
 
+        public int Validar()
+        // comprueba los datos del vuelo, igual para el fichero que para el formulario. Devuelve 0 si son correctos,
+        // 1 si el identificador esta vacio o tiene espacios, 2 si la compañia esta vacia o tiene espacios,
+        // 3 si la velocidad no es mayor que 0, 4 si el nivel es negativo y 5 si el origen es igual al destino
+        {
+            if (id == "" || id.Contains(" "))
+            {
+                return 1;
+            }
+            if (empresa == "" || empresa.Contains(" "))
+            {
+                return 2;
+            }
+            if (velocidad <= 0)
+            {
+                return 3;
+            }
+            if (nivel < 0)
+            {
+                return 4;
+            }
+            if (posicionInicial.GetX() == finalPosition.GetX() && posicionInicial.GetY() == finalPosition.GetY())
+            {
+                return 5;
+            }
+            return 0;
+        }
+
         public bool EstaEnConflicto(FlightPlan FlightPlanB, double distanciaSeguridad, int separacionVertical)
         // indica si este vuelo y otro estan en conflicto: mas cerca de la distancia de seguridad en horizontal
         // y con menos niveles de diferencia que la separacion vertical
