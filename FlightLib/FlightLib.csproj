@@ -52,6 +52,7 @@
     <Compile Include="FlightPlanList.cs" />
     <Compile Include="GestionCompanias.cs" />
     <Compile Include="GestionUsuarios.cs" />
+    <Compile Include="Mapa.cs" />
     <Compile Include="Position.cs" />
     <Compile Include="Proyeccion3D.cs" />
     <Compile Include="Simulacion.cs" />

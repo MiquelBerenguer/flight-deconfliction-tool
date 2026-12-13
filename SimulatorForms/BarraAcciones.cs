@@ -7,7 +7,7 @@ namespace SimulatorForms
     {
         // Atributos
 
-        string[] textos; // texto de cada boton, en orden (el tercero cambia entre Auto y Detener)
+        string[] textos; // texto de cada boton, en orden (Auto/Detener y Vista 2D/3D cambian)
         Rectangle[] botones; // donde se dibuja cada boton (se recalcula al dibujar)
         bool[] activos; // si cada boton se puede pulsar
         Rectangle fondo; // la barra entera
@@ -22,7 +22,7 @@ namespace SimulatorForms
         // prepara los textos de los botones y las medidas de la barra
         {
             this.textos = new string[] { "Paso", "Deshacer", "Auto", "Reiniciar", "Anticipar", "Resolver",
-                "Informe", "Distancias", "Guardar", "Vista superior", "← Inicio" };
+                "Informe", "Distancias", "Guardar", "Vista 2D", "← Inicio" };
             this.botones = new Rectangle[textos.Length];
             this.activos = new bool[textos.Length];
             this.fondo = new Rectangle(0, 0, 0, 0);
@@ -34,8 +34,9 @@ namespace SimulatorForms
 
         // Metodos
 
-        private void Calcular(int anchoVista, int altoVista, bool enMarcha, bool terminado)
-        // coloca la barra centrada abajo y reparte los botones; decide el texto de Auto/Detener y cuales se pueden pulsar
+        private void Calcular(int anchoVista, int altoVista, bool enMarcha, bool terminado, bool vistaSuperior)
+        // coloca la barra centrada abajo y reparte los botones; decide el texto de Auto/Detener y de la vista
+        // (vistaSuperior: si ahora se mira desde arriba) y cuales se pueden pulsar
         {
             int n = textos.Length;
             int anchoBoton = Math.Min(92, (anchoVista - 2 * margen - 24 - (n - 1) * separacion) / n);
@@ -58,14 +59,22 @@ namespace SimulatorForms
             {
                 textos[2] = "Auto";
             }
+            if (vistaSuperior)
+            {
+                textos[9] = "Vista 3D";
+            }
+            else
+            {
+                textos[9] = "Vista 2D";
+            }
             activos[0] = !terminado;
             activos[2] = enMarcha || !terminado;
         }
 
-        public void Dibujar(Graphics g, int anchoVista, int altoVista, bool enMarcha, bool terminado)
+        public void Dibujar(Graphics g, int anchoVista, int altoVista, bool enMarcha, bool terminado, bool vistaSuperior)
         // dibuja la barra translucida con sus botones; Auto/Detener va en oscuro como boton principal
         {
-            Calcular(anchoVista, altoVista, enMarcha, terminado);
+            Calcular(anchoVista, altoVista, enMarcha, terminado, vistaSuperior);
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
 
             SolidBrush pincelFondo = new SolidBrush(Color.FromArgb(195, 255, 255, 255));
@@ -100,6 +109,12 @@ namespace SimulatorForms
                 i++;
             }
             centrado.Dispose();
+        }
+
+        public int GetArriba()
+        // devuelve el pixel donde empieza la barra por arriba (despues de dibujarla)
+        {
+            return fondo.Y;
         }
 
         public bool EnBarra(int x, int y)

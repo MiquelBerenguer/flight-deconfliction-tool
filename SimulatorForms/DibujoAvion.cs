@@ -28,17 +28,6 @@ namespace SimulatorForms
 
         // Metodos
 
-        public PointF[] GetPuntos(float escala)
-        // devuelve los puntos de la silueta multiplicados por la escala (para dibujarla en otras vistas)
-        {
-            PointF[] resultado = new PointF[contorno.Length];
-            for (int i = 0; i < contorno.Length; i++)
-            {
-                resultado[i] = new PointF(contorno[i].X * escala, contorno[i].Y * escala);
-            }
-            return resultado;
-        }
-
         public void Dibujar(Graphics g, Brush pincel, float x, float y, float escala, float rumbo)
         // dibuja el avion centrado en (x,y); rumbo son los grados hacia donde apunta el morro
         // (0 = derecha, 90 = abajo, como en pantalla)
