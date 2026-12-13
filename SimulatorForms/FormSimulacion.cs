@@ -537,16 +537,83 @@ namespace SimulatorForms
         }
 
         private void AvanzarCiclo()
-        // avanza la simulacion un ciclo; lo usan el boton Paso y el timer
+        // avanza la simulacion un ciclo; lo usan el boton Paso y el timer.
+        // Si en este paso algun vuelo entra en conflicto, salta la alarma con la propuesta para resolverlo
         {
+            bool[] antes = enConflicto;
             simulacion.Paso();
             ActualizarPantalla();
 
-            if (simulacion.HaTerminado())
+            if (HayConflictoNuevo(antes, enConflicto))
+            {
+                bool enMarcha = timerSimulacion.Enabled;
+                timerSimulacion.Stop();
+                ResolverConflictoActual("¡Conflicto!", enMarcha);
+            }
+            else if (simulacion.HaTerminado())
             {
                 // Paramos el timer antes del mensaje, si no seguiria haciendo ticks
                 timerSimulacion.Stop();
                 MessageBox.Show("Todos los vuelos han llegado a su destino.");
+            }
+        }
+
+        private bool HayConflictoNuevo(bool[] antes, bool[] ahora)
+        // indica si algun vuelo esta ahora en conflicto y antes no lo estaba (antes null: ninguno lo estaba)
+        {
+            int i = 0;
+            while (i < ahora.Length)
+            {
+                if (ahora[i] && (antes == null || i >= antes.Length || !antes[i]))
+                {
+                    return true;
+                }
+                i++;
+            }
+            return false;
+        }
+
+        private void ResolverConflictoActual(string titulo, bool seguir)
+        // dice que vuelos estan en conflicto y propone cambiar el nivel solo de esos, desde donde estan.
+        // Si se acepta, la simulacion sigue sin volver al principio (y en automatico si seguir es true)
+        {
+            FlightPlanList vuelos = simulacion.GetVuelos();
+            string implicados = "";
+            int i = 0;
+            while (i < enConflicto.Length)
+            {
+                if (enConflicto[i])
+                {
+                    if (implicados != "")
+                    {
+                        implicados = implicados + ", ";
+                    }
+                    implicados = implicados + vuelos.GetFlightPlan(i).GetId();
+                }
+                i++;
+            }
+
+            int[] antes = NivelesActuales();
+            int[] propuesta = simulacion.RecomendarNivelesConflicto();
+            if (propuesta == null)
+            {
+                MessageBox.Show("Conflicto entre " + implicados + ".\n\nNingún cambio de nivel lo evita: clica un avión rojo " +
+                    "y cambia su velocidad o su nivel en la tarjeta.", titulo, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            DialogResult respuesta = MessageBox.Show("Conflicto entre " + implicados + ".\n\n" +
+                "Propuesta para separarlos, sin volver al principio:\n" + TextoNiveles(antes, propuesta) +
+                "\n¿Aplicarla y seguir la simulación?", titulo, MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+            if (respuesta == DialogResult.Yes)
+            {
+                simulacion.CambiarNivelesAhora(propuesta);
+                CargarTarjeta();
+                ActualizarPantalla();
+                if (seguir && !simulacion.HaTerminado())
+                {
+                    timerSimulacion.Start();
+                }
             }
         }
 
@@ -772,9 +839,16 @@ namespace SimulatorForms
         }
 
         private void btnResolver_Click(object sender, EventArgs e)
-        // deja elegir resolver por velocidad o por nivel y, si se acepta, aplica la propuesta desde el principio
+        // si ahora hay un conflicto, propone separar solo esos vuelos sin volver al principio. Si no, deja
+        // elegir resolver por velocidad o por nivel y, si se acepta, aplica la propuesta desde el principio
         {
             timerSimulacion.Stop();
+
+            if (simulacion.HayConflictoActual())
+            {
+                ResolverConflictoActual("Resolver", false);
+                return;
+            }
 
             if (!simulacion.AnticipaConflicto())
             {
@@ -783,9 +857,14 @@ namespace SimulatorForms
             }
             if (simulacion.GetTiempoTranscurrido() > 0)
             {
-                MessageBox.Show("Pulsa Reiniciar y vuelve a resolverlo para ver una propuesta.", "Resolver",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
+                DialogResult volver = MessageBox.Show("Se anticipa un conflicto. La propuesta se calcula desde el principio.\n\n" +
+                    "¿Quieres volver al principio y verla?", "Resolver", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                if (volver != DialogResult.Yes)
+                {
+                    return;
+                }
+                simulacion.Reiniciar();
+                ActualizarPantalla();
             }
 
             FormResolver formResolver = new FormResolver(simulacion);
