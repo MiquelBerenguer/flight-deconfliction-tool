@@ -181,7 +181,7 @@ namespace SimulatorForms
             }
             else
             {
-                proyeccion.VistaLateral();
+                proyeccion.VistaInicial();
             }
             Encuadrar();
         }

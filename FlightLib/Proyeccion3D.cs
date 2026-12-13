@@ -88,11 +88,11 @@ namespace FlightLib
             inclinacion = Math.PI / 2;
         }
 
-        public void VistaLateral()
-        // mira desde el sur a ras de suelo, en horizontal: la altura en pantalla es solo el nivel de vuelo
+        public void VistaInicial()
+        // vista con la que empieza: un poco por encima del suelo y algo girada, se ven el mapa y los niveles de vuelo
         {
-            giro = 0;
-            inclinacion = 0;
+            giro = -0.25;
+            inclinacion = 0.3;
         }
 
         public bool EsVistaSuperior()
