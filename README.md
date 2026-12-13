@@ -13,8 +13,6 @@ rendering** (the projection and the drawing of the 3D view), which was built wit
 idea of moving the simulation logic into its own `Simulacion` class was also an AI suggestion, and it is credited
 in that file.
 
-Built in C# with Windows Forms for the **Informàtica II** course at university, as a four-version project (V0 → V3).
-
 ![3D view of the airspace over Catalonia](docs/img/view-3d.png)
 
 ## What it does
