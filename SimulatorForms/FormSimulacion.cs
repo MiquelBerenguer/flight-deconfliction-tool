@@ -538,13 +538,13 @@ namespace SimulatorForms
 
         private void AvanzarCiclo()
         // avanza la simulacion un ciclo; lo usan el boton Paso y el timer.
-        // Si en este paso empieza un conflicto, salta la alarma con la propuesta para resolverlo
+        // Si en este paso algun vuelo entra en conflicto, salta la alarma con la propuesta para resolverlo
         {
-            bool yaHabiaConflicto = habiaConflicto;
+            bool[] antes = enConflicto;
             simulacion.Paso();
             ActualizarPantalla();
 
-            if (habiaConflicto && !yaHabiaConflicto)
+            if (HayConflictoNuevo(antes, enConflicto))
             {
                 bool enMarcha = timerSimulacion.Enabled;
                 timerSimulacion.Stop();
@@ -556,6 +556,21 @@ namespace SimulatorForms
                 timerSimulacion.Stop();
                 MessageBox.Show("Todos los vuelos han llegado a su destino.");
             }
+        }
+
+        private bool HayConflictoNuevo(bool[] antes, bool[] ahora)
+        // indica si algun vuelo esta ahora en conflicto y antes no lo estaba (antes null: ninguno lo estaba)
+        {
+            int i = 0;
+            while (i < ahora.Length)
+            {
+                if (ahora[i] && (antes == null || i >= antes.Length || !antes[i]))
+                {
+                    return true;
+                }
+                i++;
+            }
+            return false;
         }
 
         private void ResolverConflictoActual(string titulo, bool seguir)
