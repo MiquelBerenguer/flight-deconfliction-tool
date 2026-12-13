@@ -147,6 +147,7 @@ namespace SimulatorForms
         private void PrepararVista()
         // recalcula la altura dibujada de cada nivel y centra la vista 3D en el espacio aereo.
         // El nivel mas bajo queda un poco por encima del suelo y el mas alto a 0.4 veces el lado del mapa
+        // (0.12 con el mapa de Catalunya, para que cada ruta quede encima de lo que sobrevuela)
         {
             FlightPlanList vuelos = simulacion.GetVuelos();
             int nivelMin = vuelos.GetFlightPlan(0).GetNivel();
@@ -163,6 +164,10 @@ namespace SimulatorForms
             double largo = maxY - minY;
             nivelSuelo = nivelMin - 20;
             alturaMaxima = 0.4 * Math.Max(ancho, largo);
+            if (mostrarMapa)
+            {
+                alturaMaxima = 0.12 * Math.Max(ancho, largo);
+            }
             alturaPorNivel = alturaMaxima / (nivelMax - nivelSuelo);
 
             // La escala base hace que la caja entera (mapa y altura) quepa en el panel con cualquier giro
