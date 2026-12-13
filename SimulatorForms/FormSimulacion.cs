@@ -1228,7 +1228,7 @@ namespace SimulatorForms
                     simulacion.GetVuelos().Guardar(dialogo.FileName);
 
                     DialogResult respuesta = MessageBox.Show("Vuelos guardados en " + Path.GetFileName(dialogo.FileName) + ".\n" +
-                        "Para seguir más tarde, carga este fichero desde el menú Vuelos.\n\n¿Quieres salir de la aplicación?",
+                        "Para seguir más tarde, carga este fichero con Cargar fichero, en la pestaña Vuelos.\n\n¿Quieres salir de la aplicación?",
                         "Guardado", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
                     if (respuesta == DialogResult.Yes)
                     {

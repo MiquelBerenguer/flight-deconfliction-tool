@@ -40,7 +40,6 @@ namespace SimulatorForms
                 MessageBox.Show("No se puede leer la tabla de compañías de la base de datos:\n" + baseDatos +
                     "\n\nLos vuelos se mostrarán sin teléfono ni email.", "Base de datos",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                companiasToolStripMenuItem.Enabled = false;
                 btnPestanaCompanias.Enabled = false;
             }
             ActualizarEstado();
@@ -343,17 +342,6 @@ namespace SimulatorForms
             }
         }
 
-        private void btnCargar_Click(object sender, EventArgs e)
-        // carga un fichero de vuelos, igual que el menu Vuelos
-        {
-            cargarVuelosToolStripMenuItem_Click(sender, e);
-        }
-
-        private void btnAbrirSimulacion_Click(object sender, EventArgs e)
-        // abre la simulacion, igual que el menu Simulación > Simular
-        {
-            simularToolStripMenuItem_Click(sender, e);
-        }
 
         private void lnkCerrarSesion_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         // cierra esta ventana y vuelve al login; Program vuelve a abrir el login
@@ -366,7 +354,7 @@ namespace SimulatorForms
         // indica si el controlador ha pulsado Cerrar sesión
         { return cerrarSesion; }
 
-        private void cargarVuelosToolStripMenuItem_Click(object sender, EventArgs e)
+        private void btnCargar_Click(object sender, EventArgs e)
         // deja elegir el fichero de vuelos y lo carga
         {
             OpenFileDialog dialogo = new OpenFileDialog();
@@ -437,19 +425,13 @@ namespace SimulatorForms
             if (hayCompanias && noRegistradas.Count > 0)
             {
                 MessageBox.Show("Estas compañías no están en la base de datos: " + string.Join(", ", noRegistradas) +
-                    ".\n\nSus vuelos se mostrarán sin teléfono ni email. Puedes añadirlas en el menú Compañías.",
+                    ".\n\nSus vuelos se mostrarán sin teléfono ni email. Puedes añadirlas en la pestaña Compañías.",
                     "Compañías", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 
-        private void parametrosToolStripMenuItem_Click(object sender, EventArgs e)
-        // muestra la pestaña de parametros, igual que el boton de la pestaña
-        {
-            MostrarPestana(pnlParametros, btnPestanaParametros);
-        }
-
-        private void listaVuelosToolStripMenuItem_Click(object sender, EventArgs e)
-        // muestra la lista de vuelos que hay en el espacio aereo
+        private void btnDistancias_Click(object sender, EventArgs e)
+        // muestra la lista de vuelos que hay en el espacio aereo; clicando uno se ven sus distancias a los demas
         {
             if (!simulacion.TieneVuelos())
             {
@@ -462,12 +444,12 @@ namespace SimulatorForms
             }
         }
 
-        private void simularToolStripMenuItem_Click(object sender, EventArgs e)
+        private void btnAbrirSimulacion_Click(object sender, EventArgs e)
         // abre el formulario de simulacion si ya hay vuelos y parametros
         {
             if (!simulacion.TieneVuelos())
             {
-                MessageBox.Show("Primero tienes que cargar un fichero de vuelos (menú Vuelos).");
+                MessageBox.Show("Primero tienes que cargar un fichero de vuelos (botón Cargar fichero).");
             }
             else if (!simulacion.TieneParametros())
             {
@@ -481,18 +463,12 @@ namespace SimulatorForms
             }
         }
 
-        private void companiasToolStripMenuItem_Click(object sender, EventArgs e)
-        // muestra la pestaña de compañias, igual que su boton
-        {
-            btnPestanaCompanias_Click(sender, e);
-        }
-
-        private void informeToolStripMenuItem_Click(object sender, EventArgs e)
+        private void btnInforme_Click(object sender, EventArgs e)
         // muestra los cambios de velocidad hechos, con los datos de contacto de cada compañia
         {
             if (!simulacion.TieneVuelos())
             {
-                MessageBox.Show("Primero tienes que cargar un fichero de vuelos (menú Vuelos).");
+                MessageBox.Show("Primero tienes que cargar un fichero de vuelos (botón Cargar fichero).");
             }
             else
             {
@@ -505,12 +481,6 @@ namespace SimulatorForms
         // al cerrar la aplicacion cerramos la base de datos
         {
             companias.Cerrar();
-        }
-
-        private void salirToolStripMenuItem_Click(object sender, EventArgs e)
-        // cierra la aplicacion
-        {
-            this.Close();
         }
     }
 }

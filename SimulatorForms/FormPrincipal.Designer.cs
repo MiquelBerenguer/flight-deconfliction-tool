@@ -28,16 +28,6 @@ namespace SimulatorForms
         /// </summary>
         private void InitializeComponent()
         {
-            this.menuStrip1 = new System.Windows.Forms.MenuStrip();
-            this.vuelosToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.cargarVuelosToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.listaVuelosToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.simulacionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.parametrosToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.simularToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.salirToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.companiasToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.informeToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.pnlTop = new System.Windows.Forms.Panel();
             this.lblLogo = new System.Windows.Forms.Label();
             this.lblTitulo = new System.Windows.Forms.Label();
@@ -55,6 +45,8 @@ namespace SimulatorForms
             this.pnlBarra = new System.Windows.Forms.Panel();
             this.btnCargar = new System.Windows.Forms.Button();
             this.btnAbrirSimulacion = new System.Windows.Forms.Button();
+            this.btnDistancias = new System.Windows.Forms.Button();
+            this.btnInforme = new System.Windows.Forms.Button();
             this.pnlCompanias = new System.Windows.Forms.Panel();
             this.dgvCompanias = new System.Windows.Forms.DataGridView();
             this.lblVacioCompanias = new System.Windows.Forms.Label();
@@ -82,7 +74,6 @@ namespace SimulatorForms
             this.lblErrCiclo = new System.Windows.Forms.Label();
             this.btnGuardarParametros = new System.Windows.Forms.Button();
             this.lblGuardado = new System.Windows.Forms.Label();
-            this.menuStrip1.SuspendLayout();
             this.pnlTop.SuspendLayout();
             this.pnlTabs.SuspendLayout();
             this.pnlVuelos.SuspendLayout();
@@ -93,87 +84,6 @@ namespace SimulatorForms
             this.pnlParametros.SuspendLayout();
             this.SuspendLayout();
             //
-            // menuStrip1
-            //
-            this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.vuelosToolStripMenuItem,
-            this.simulacionToolStripMenuItem,
-            this.companiasToolStripMenuItem,
-            this.salirToolStripMenuItem});
-            this.menuStrip1.Location = new System.Drawing.Point(0, 0);
-            this.menuStrip1.Name = "menuStrip1";
-            this.menuStrip1.Size = new System.Drawing.Size(900, 24);
-            this.menuStrip1.TabIndex = 0;
-            this.menuStrip1.Text = "menuStrip1";
-            //
-            // vuelosToolStripMenuItem
-            //
-            this.vuelosToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.cargarVuelosToolStripMenuItem,
-            this.listaVuelosToolStripMenuItem});
-            this.vuelosToolStripMenuItem.Name = "vuelosToolStripMenuItem";
-            this.vuelosToolStripMenuItem.Size = new System.Drawing.Size(53, 20);
-            this.vuelosToolStripMenuItem.Text = "Vuelos";
-            //
-            // cargarVuelosToolStripMenuItem
-            //
-            this.cargarVuelosToolStripMenuItem.Name = "cargarVuelosToolStripMenuItem";
-            this.cargarVuelosToolStripMenuItem.Size = new System.Drawing.Size(220, 22);
-            this.cargarVuelosToolStripMenuItem.Text = "Cargar fichero de vuelos...";
-            this.cargarVuelosToolStripMenuItem.Click += new System.EventHandler(this.cargarVuelosToolStripMenuItem_Click);
-            //
-            // listaVuelosToolStripMenuItem
-            //
-            this.listaVuelosToolStripMenuItem.Name = "listaVuelosToolStripMenuItem";
-            this.listaVuelosToolStripMenuItem.Size = new System.Drawing.Size(220, 22);
-            this.listaVuelosToolStripMenuItem.Text = "Lista de vuelos";
-            this.listaVuelosToolStripMenuItem.Click += new System.EventHandler(this.listaVuelosToolStripMenuItem_Click);
-            //
-            // simulacionToolStripMenuItem
-            //
-            this.simulacionToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.parametrosToolStripMenuItem,
-            this.simularToolStripMenuItem,
-            this.informeToolStripMenuItem});
-            this.simulacionToolStripMenuItem.Name = "simulacionToolStripMenuItem";
-            this.simulacionToolStripMenuItem.Size = new System.Drawing.Size(76, 20);
-            this.simulacionToolStripMenuItem.Text = "Simulación";
-            //
-            // parametrosToolStripMenuItem
-            //
-            this.parametrosToolStripMenuItem.Name = "parametrosToolStripMenuItem";
-            this.parametrosToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
-            this.parametrosToolStripMenuItem.Text = "Parámetros...";
-            this.parametrosToolStripMenuItem.Click += new System.EventHandler(this.parametrosToolStripMenuItem_Click);
-            //
-            // simularToolStripMenuItem
-            //
-            this.simularToolStripMenuItem.Name = "simularToolStripMenuItem";
-            this.simularToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
-            this.simularToolStripMenuItem.Text = "Simular";
-            this.simularToolStripMenuItem.Click += new System.EventHandler(this.simularToolStripMenuItem_Click);
-            //
-            // informeToolStripMenuItem
-            //
-            this.informeToolStripMenuItem.Name = "informeToolStripMenuItem";
-            this.informeToolStripMenuItem.Size = new System.Drawing.Size(240, 22);
-            this.informeToolStripMenuItem.Text = "Informe de cambios de velocidad...";
-            this.informeToolStripMenuItem.Click += new System.EventHandler(this.informeToolStripMenuItem_Click);
-            //
-            // companiasToolStripMenuItem
-            //
-            this.companiasToolStripMenuItem.Name = "companiasToolStripMenuItem";
-            this.companiasToolStripMenuItem.Size = new System.Drawing.Size(80, 20);
-            this.companiasToolStripMenuItem.Text = "Compañías";
-            this.companiasToolStripMenuItem.Click += new System.EventHandler(this.companiasToolStripMenuItem_Click);
-            //
-            // salirToolStripMenuItem
-            //
-            this.salirToolStripMenuItem.Name = "salirToolStripMenuItem";
-            this.salirToolStripMenuItem.Size = new System.Drawing.Size(41, 20);
-            this.salirToolStripMenuItem.Text = "Salir";
-            this.salirToolStripMenuItem.Click += new System.EventHandler(this.salirToolStripMenuItem_Click);
-            //
             // pnlTop
             //
             this.pnlTop.BackColor = System.Drawing.Color.White;
@@ -182,7 +92,7 @@ namespace SimulatorForms
             this.pnlTop.Controls.Add(this.lblControlador);
             this.pnlTop.Controls.Add(this.lnkCerrarSesion);
             this.pnlTop.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlTop.Location = new System.Drawing.Point(0, 24);
+            this.pnlTop.Location = new System.Drawing.Point(0, 0);
             this.pnlTop.Name = "pnlTop";
             this.pnlTop.Size = new System.Drawing.Size(900, 56);
             this.pnlTop.TabIndex = 1;
@@ -240,7 +150,7 @@ namespace SimulatorForms
             this.pnlTabs.Controls.Add(this.btnPestanaParametros);
             this.pnlTabs.Controls.Add(this.pnlLinea);
             this.pnlTabs.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pnlTabs.Location = new System.Drawing.Point(0, 80);
+            this.pnlTabs.Location = new System.Drawing.Point(0, 56);
             this.pnlTabs.Name = "pnlTabs";
             this.pnlTabs.Size = new System.Drawing.Size(900, 44);
             this.pnlTabs.TabIndex = 2;
@@ -363,6 +273,8 @@ namespace SimulatorForms
             // pnlBarra
             //
             this.pnlBarra.Controls.Add(this.btnCargar);
+            this.pnlBarra.Controls.Add(this.btnDistancias);
+            this.pnlBarra.Controls.Add(this.btnInforme);
             this.pnlBarra.Controls.Add(this.btnAbrirSimulacion);
             this.pnlBarra.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlBarra.Location = new System.Drawing.Point(0, 0);
@@ -382,6 +294,32 @@ namespace SimulatorForms
             this.btnCargar.Text = "Cargar fichero…";
             this.btnCargar.UseVisualStyleBackColor = false;
             this.btnCargar.Click += new System.EventHandler(this.btnCargar_Click);
+            //
+            // btnDistancias
+            //
+            this.btnDistancias.BackColor = System.Drawing.Color.White;
+            this.btnDistancias.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(206, 212, 218);
+            this.btnDistancias.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnDistancias.Location = new System.Drawing.Point(188, 14);
+            this.btnDistancias.Name = "btnDistancias";
+            this.btnDistancias.Size = new System.Drawing.Size(160, 36);
+            this.btnDistancias.TabIndex = 2;
+            this.btnDistancias.Text = "Lista y distancias…";
+            this.btnDistancias.UseVisualStyleBackColor = false;
+            this.btnDistancias.Click += new System.EventHandler(this.btnDistancias_Click);
+            //
+            // btnInforme
+            //
+            this.btnInforme.BackColor = System.Drawing.Color.White;
+            this.btnInforme.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(206, 212, 218);
+            this.btnInforme.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnInforme.Location = new System.Drawing.Point(360, 14);
+            this.btnInforme.Name = "btnInforme";
+            this.btnInforme.Size = new System.Drawing.Size(160, 36);
+            this.btnInforme.TabIndex = 3;
+            this.btnInforme.Text = "Informe de cambios…";
+            this.btnInforme.UseVisualStyleBackColor = false;
+            this.btnInforme.Click += new System.EventHandler(this.btnInforme_Click);
             //
             // btnAbrirSimulacion
             //
@@ -719,16 +657,12 @@ namespace SimulatorForms
             this.Controls.Add(this.pnlVuelos);
             this.Controls.Add(this.pnlTabs);
             this.Controls.Add(this.pnlTop);
-            this.Controls.Add(this.menuStrip1);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
-            this.MainMenuStrip = this.menuStrip1;
             this.MaximizeBox = false;
             this.Name = "FormPrincipal";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Deconflicting Tool";
             this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.FormPrincipal_FormClosed);
-            this.menuStrip1.ResumeLayout(false);
-            this.menuStrip1.PerformLayout();
             this.pnlTop.ResumeLayout(false);
             this.pnlTop.PerformLayout();
             this.pnlTabs.ResumeLayout(false);
@@ -747,16 +681,8 @@ namespace SimulatorForms
 
         #endregion
 
-        private System.Windows.Forms.MenuStrip menuStrip1;
-        private System.Windows.Forms.ToolStripMenuItem vuelosToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem cargarVuelosToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem listaVuelosToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem simulacionToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem parametrosToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem simularToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem salirToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem companiasToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem informeToolStripMenuItem;
+        private System.Windows.Forms.Button btnDistancias;
+        private System.Windows.Forms.Button btnInforme;
         private System.Windows.Forms.Panel pnlTop;
         private System.Windows.Forms.Label lblLogo;
         private System.Windows.Forms.Label lblTitulo;
